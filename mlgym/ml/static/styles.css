@@ -1,7 +1,54 @@
-#Title{
-    color:blue;
-    text-align:center;
+* {
+    box-sizing: border-box;
 }
-body{
-    background-color:#F1FAEE
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: #F1FAEE;
+    color: #00008B;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.page-content {
+    width: min(100%, 960px);
+    margin: 0 auto;
+    padding: 1rem;
+    flex: 1;
+}
+
+#Title {
+    text-align: center;
+    margin: 0 0 1rem;
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.intro-card {
+    background-color: lightblue;
+    border-radius: 12px;
+    padding: 1.25rem;
+}
+
+.intro-card p {
+    margin: 0;
+    line-height: 1.6;
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+}
+
+.site-footer {
+    text-align: center;
+    padding: 0.75rem 1rem 1rem;
+    font-size: 0.95rem;
+}
+
+@media (max-width: 480px) {
+    .page-content {
+        padding: 0.75rem;
+    }
+
+    .intro-card {
+        padding: 1rem;
+    }
 }
