@@ -52,3 +52,10 @@ body {
         padding: 1rem;
     }
 }
+.links {
+    background-color: #1D3557;
+    padding: 0.5rem 1rem;
+}
+a{
+    color: #F1FAEE;
+}
