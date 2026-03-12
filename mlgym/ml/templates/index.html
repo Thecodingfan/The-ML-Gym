@@ -1,12 +1,16 @@
-{%extends "layout.html"%}
-{%load static%}
-{%block head%}
+{% extends "layout.html" %}
+{% load static %}
+{% block head %}
     <link href="{% static 'styles.css' %}" rel="stylesheet">
     <title>Home</title>
-{%endblock%}
-{%block body%}
+{% endblock %}
+{% block body %}
 <h1 id="Title">Welcome to the ML Gym!</h1>
-<div>
-    <h3>Hey, there! YOU are now in mlgym.com, a platform for training machine learning models without any need of coding or running any ML models, feel free to tinker around here!</h3>
-</div>
-{%endblock%}
+
+<section class="intro-card">
+    <p>
+        Hey, there! YOU are now in mlgym.com, a platform for training machine learning models without any
+        need of coding or running any ML models, feel free to tinker around here!
+    </p>
+</section>
+{% endblock %}
