@@ -1,10 +1,17 @@
 <!DOCTYPE html>
 <html lang="en">
     <head>
-        {%block head%}{%endblock%}
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        {% block head %}{% endblock %}
     </head>
     <body>
-        {%block body%}{%endblock%}
+        <main class="page-content">
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <p>Made with &hearts; from Bangladesh!</p>
+        </footer>
     </body>
-    <h3 style="position: relative; bottom: 0; left: 800px;">Made with ♥️ from Bangladesh!</h3>
 </html>
