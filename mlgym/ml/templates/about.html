@@ -1,10 +1,13 @@
-{%extends "layout.html"%}
-{%block head%}
+{% extends "layout.html" %}
+{% load static %}
+{% block head %}
 <link href="{% static 'styles.css' %}" rel="stylesheet">
 <title>About This Website</title>
-{%endblock%}
-{%block body%}
-<div>This is an open source project, if you are interested in seeing the codes, then feel free to check out this link: <a href="https://github.com/Thecodingfan/The-ML-Gym">https://github.com/Thecodingfan/The-ML-Gym</a>
+{% endblock %}
+{% block body %}
+<div>
+    This is an open source project, if you are interested in seeing the codes, then feel free to check out this link:
+    <a href="https://github.com/Thecodingfan/The-ML-Gym">https://github.com/Thecodingfan/The-ML-Gym</a>
     Love from Bangladesh🇧🇩!
 </div>
-{%endblock%}
+{% endblock %}
