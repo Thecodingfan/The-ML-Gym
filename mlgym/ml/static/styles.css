@@ -55,7 +55,19 @@ body {
 .links {
     background-color: #1D3557;
     padding: 0.5rem 1rem;
+    display: flex;
+    gap: 1rem;
 }
-a{
+
+.links a {
     color: #F1FAEE;
+    text-decoration: none;
+}
+
+.links a:hover {
+    text-decoration: underline;
+}
+
+a {
+    color: #1D3557;
 }
