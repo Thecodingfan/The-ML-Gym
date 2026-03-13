@@ -1,8 +1,4 @@
 <!DOCTYPE html>
-<div class="links">
-    <a href="/">Home</a>
-    <a href="about.html">About This Website</a>
-</div>
 <html lang="en">
     <head>
         <meta charset="UTF-8">
@@ -10,6 +6,11 @@
         {% block head %}{% endblock %}
     </head>
     <body>
+        <div class="links">
+            <a href="/">Home</a>
+            <a href="about">About This Website</a>
+        </div>
+
         <main class="page-content">
             {% block body %}{% endblock %}
         </main>
