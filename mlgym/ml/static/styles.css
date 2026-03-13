@@ -64,10 +64,16 @@ body {
     text-decoration: none;
 }
 
-.links a:hover {
-    text-decoration: underline;
+.links a:visited {
+    color: #F1FAEE;
 }
 
 a {
-    color: #1D3557;
+    color: #457B9D;
+}
+
+.links a:hover,
+.links a:focus {
+    color: #A8DADC;
+    text-decoration: underline;
 }
