@@ -1,0 +1,23 @@
+{%extends "layout.html"%}
+{%load static%}
+{%block head%}
+    <link rel="stylesheet" href="{% static 'styles.css' %}">
+    <title>Training tutorials</title>
+{%endblock%}
+{%block body%}
+<h1>1.Getting started-Deciding what task to train the model on, and what dataset to use</h1>
+<p> Before you get started with training a model, start with deciding what task you want to train the model on and what dataset you will train it on.
+</p>
+<p>
+    Selecting a correct dataset is crucial, as they can affect the accuracy of the results of the model.
+</p>
+<p>
+    You have mainly two choices for datasets:
+</p>
+<p>
+     1.You can use pre-existing datasets, which are available online, on platforms like <a href="kaggle.com">Kaggle</a>, <a href="https://archive.ics.uci.edu/">UC Irvine Machine Learning Repository</a> etc.
+</p>
+<p>
+    2.You can make your own datasets by manually entering the datas in a CSV, or you can use techniques like web scraping, that allow you to extract data from the internet automatically with some form of script, however, this can be pretty tedious for ML newbies, and the whole purpose of this website is to make your life simpler. We strongly recommend that you use pre-existing datasets on the internet, as they just make life simpler.
+</p>
+{%endblock%}
