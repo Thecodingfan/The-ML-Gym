@@ -64,9 +64,6 @@ body {
     text-decoration: none;
 }
 
-.links a:visited {
-    color: #F1FAEE;
-}
 
 a {
     color: #457B9D;
@@ -76,4 +73,9 @@ a {
 .links a:focus {
     color: #A8DADC;
     text-decoration: underline;
+}
+.plaintext{
+    background-color: white;
+    border-radius: 12px;
+    padding: 1.25rem;
 }
