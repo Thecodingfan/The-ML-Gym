@@ -1,10 +1,10 @@
 {%extends "layout.html"%}
 {%load static%}
 {%block head%}
-    <link rel="stylesheet" href="{% static 'styles.css' %}">
     <title>Training tutorials</title>
 {%endblock%}
 {%block body%}
+<div class="plaintext">
 <h1>1.Getting started-Deciding what task to train the model on, and what dataset to use</h1>
 <p> Before you get started with training a model, start with deciding what task you want to train the model on and what dataset you will train it on.
 </p>
@@ -15,9 +15,17 @@
     You have mainly two choices for datasets:
 </p>
 <p>
-     1.You can use pre-existing datasets, which are available online, on platforms like <a href="kaggle.com">Kaggle</a>, <a href="https://archive.ics.uci.edu/">UC Irvine Machine Learning Repository</a> etc.
+     1.You can use pre-existing datasets, which are available online, on platforms like <a href="https://www.kaggle.com/datasets">Kaggle</a>, <a href="https://archive.ics.uci.edu/">UC Irvine Machine Learning Repository</a> etc.
 </p>
 <p>
     2.You can make your own datasets by manually entering the datas in a CSV, or you can use techniques like web scraping, that allow you to extract data from the internet automatically with tools, however, this can be pretty tedious for ML newbies, and the whole purpose of this website is to make your life simpler. We strongly recommend that you use pre-existing datasets on the internet, as they just make life simpler.
 </p>
+<p>Next, you have to understand what type of task your ML model will do.</p>
+<p>
+    There are mainly two types of tasks that ML models usually do:
+    1.Regression
+    2.Classification
+</p>
+<p>Regression is a type of task where ML models predict a continuous value where the values are not limited to various classes, like predicting house prices. Meanwhile, classification is when the ML models predict values limited to classes, like predicting if a person has lung cancer (The answer is limited to two options-Yes or No)</p>
+</div>
 {%endblock%}
