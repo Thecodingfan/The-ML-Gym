@@ -8,6 +8,10 @@ def aboutdis(request):
 def faqs(request):
     return render(request,'faqs.html')
 def training(request):
-    return render(request, 'upload.html')
+    if request.method=="POST":
+        pass
+        #TO-DO
+    else:
+        return render(request, 'upload.html')
 def traintut(request):
     return render(request,'traintut.html')
