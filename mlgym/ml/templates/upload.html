@@ -7,6 +7,7 @@
     <div class="plaintext">
         <h1>Uploading a dataset</h1>
         <form method="post" action="/training" name="file uploads" >
+            {% csrf_token %}
             <input type="file" name="file" accept=".csv" required>
             <input type="submit" value="Upload">
         </form>
