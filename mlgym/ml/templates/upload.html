@@ -6,10 +6,13 @@
     <div class="intro-card">If you need help, <a href="/traintut">here's</a> a guide to help you get started</div>
     <div class="plaintext">
         <h1>Uploading a dataset</h1>
-        <form method="post" action="/training" name="file uploads" >
+        <form method="post" action="/training/" name="file uploads" enctype="multipart/form-data">
             {% csrf_token %}
             <input type="file" name="file" accept=".csv" required>
             <input type="submit" value="Upload">
         </form>
     </div>
+    {% if error %}
+        <div style="color:red;">{{ error }}</div>
+    {% endif %}
 {%endblock%}
