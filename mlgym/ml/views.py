@@ -1,4 +1,4 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
 import pandas as pd
 # Create your views here.
 def index(request):
@@ -27,7 +27,18 @@ def training(request):
         print(request.session['dataset_columns'])
         print(request.session['dataset_rows'])
         print(request.session['dataset_preview'])
+        return redirect("features")
     else:
         return render(request, 'upload.html')
 def traintut(request):
     return render(request,'traintut.html')
+def features(request):
+    if request.method=="POST":
+        pass
+    else:
+        error=None
+        
+        return render(request,"features.html",
+            {
+                "errors":errors
+            })
