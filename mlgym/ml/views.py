@@ -37,7 +37,6 @@ def features(request):
         pass
     else:
         error=None
-        
         return render(request,"features.html",
             {
                 "errors":errors
