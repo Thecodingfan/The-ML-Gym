@@ -33,14 +33,12 @@ def training(request):
 def traintut(request):
     return render(request,'traintut.html')
 def features(request):
-    if request.method=="POST":
-        features=request.session['dataset_columns']
-        return render(request, 'features.html', {
-            "features":features
+    features = request.session.get("dataset_columns")
+    if features:
+        return render(request, "features.html", {
+            "features": features
         })
-    else:
-        error=None
-        return render(request,"features.html",
-            {
-                "errors":error
-            })
+
+    return render(request, "features.html", {
+        "error": "Upload a file first!"
+    })
