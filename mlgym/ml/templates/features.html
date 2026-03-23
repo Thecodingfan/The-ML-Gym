@@ -15,6 +15,11 @@
             <li>{{ feature }}</li>
         {% endfor %}
     </ul>
+    <form>
+        {%for feature in features%}
+            <label><input type="radio" name="color" value="red">{{feature}}</label>
+        {%endfor%}
+    </form>
 </div>
 {%endif%}
 {%endblock%}
