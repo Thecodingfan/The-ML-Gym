@@ -24,5 +24,6 @@ urlpatterns = [
     path('about/', views.aboutdis, name='about'),
     path("faqs/",views.faqs,name="faqs"),
     path("training/",views.training,name="training"),
-    path("traintut/",views.traintut,name="traintut")
+    path("traintut/",views.traintut,name="traintut"),
+    path("features/",views.features,name="features")
 ]
