@@ -34,7 +34,10 @@ def traintut(request):
     return render(request,'traintut.html')
 def features(request):
     if request.method=="POST":
-        pass
+        features=request.session['dataset_columns']
+        return render(request, 'features.html', {
+            "features":features
+        })
     else:
         error=None
         return render(request,"features.html",
