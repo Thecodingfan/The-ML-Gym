@@ -35,10 +35,20 @@ def traintut(request):
 def features(request):
     features = request.session.get("dataset_columns")
     if features:
-        return render(request, "features.html", {
+        context = {
             "features": features
-        })
+        }
 
+        if request.method == "POST":
+            selected_features = request.POST.getlist("selected_features")
+            if selected_features:
+                request.session["selected_features"] = selected_features
+            else:
+                context["error"] = "Select at least one feature."
+
+            for i in selected_features:
+                print(i)
+        return render(request, "features.html", context)
     return render(request, "features.html", {
         "error": "Upload a file first!"
     })
