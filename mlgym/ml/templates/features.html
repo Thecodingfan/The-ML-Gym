@@ -15,11 +15,12 @@
             <li>{{ feature }}</li>
         {% endfor %}
     </ul>
+    <p>Select the features: </p>
     <form action="/features/" method="post">
         {% csrf_token %}
         {%for feature in features%}
             <label><input type="checkbox" name="selected_features" value="{{ feature }}">{{feature}}</label>
-        {%endfor%}
+        {%endfor%} 
         <input type="submit" value="Submit">
     </form>
 </div>
