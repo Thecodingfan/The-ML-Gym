@@ -75,8 +75,7 @@ def targets(request):
         request.session["targets"] = target
         print(target)
         return render(request, "target.html", {
-            "columns": columns,
-            "success": f"Target '{target}' selected successfully."
+            "columns": columns
         })
 
     return render(request, "target.html", {
