@@ -74,9 +74,7 @@ def targets(request):
 
         request.session["targets"] = target
         print(target)
-        return render(request, "target.html", {
-            "columns": columns
-        })
+        return redirect("modelcustomization")
 
     return render(request, "target.html", {
         "columns": columns
