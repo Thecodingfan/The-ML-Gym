@@ -16,8 +16,8 @@ def training(request):
             })
         try:
             df=pd.read_csv(file,dtype="str")
-        except Exception:
-            print(Exception)
+        except Exception as e:
+            print(f"CSV read error: {e}")
             return render(request,"upload.html",{
                 "error":"Invalid CSV"
             })
@@ -43,6 +43,7 @@ def features(request):
             selected_features = request.POST.getlist("selected_features")
             if selected_features:
                 request.session["selected_features"] = selected_features
+                return redirect("targets")
             else:
                 context["error"] = "Select at least one feature."
 
@@ -51,4 +52,33 @@ def features(request):
         return render(request, "features.html", context)
     return render(request, "features.html", {
         "error": "Upload a file first!"
+    })
+def targets(request):
+    columns = request.session.get("dataset_columns", [])
+
+    if request.method == "POST":
+        target = (request.POST.get("target") or "").strip()
+        selected_features = [str(value).strip() for value in request.session.get("selected_features", [])]
+
+        if not target:
+            return render(request, "target.html", {
+                "columns": columns,
+                "error": "Please select a target column."
+            })
+
+        if target in selected_features:
+            return render(request, "target.html", {
+                "columns": columns,
+                "error": "You cannot select a target column which is also a feature column"
+            })
+
+        request.session["targets"] = target
+        print(target)
+        return render(request, "target.html", {
+            "columns": columns,
+            "success": f"Target '{target}' selected successfully."
+        })
+
+    return render(request, "target.html", {
+        "columns": columns
     })
