@@ -79,3 +79,9 @@ a {
     border-radius: 12px;
     padding: 1.25rem;
 }
+.tabcon{
+    background-color:white;
+    border-radius:12px;
+    padding: 0.75rem;
+    margin: 0.5rem 0;
+}
