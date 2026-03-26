@@ -91,3 +91,21 @@ def modelcust(request):
             return redirect("dectree")
     else:
         return render(request,"modelcust.html")
+def rf(request):
+    if request.method == "POST":
+        n_estimators = (request.POST.get("n_estimators") or "").strip()
+        max_depth = (request.POST.get("max_depth") or "").strip()
+        if n_estimators and not n_estimators.isdigit():
+            return render(request, "rf.html", {
+                "error": "n_estimators must be numeric."
+            })
+        if max_depth and not max_depth.isdigit():
+            return render(request, "rf.html", {
+                "error": "max_depth must be numeric."
+            })
+        request.session["n_estimators"] = n_estimators
+        request.session["max_depth"] = max_depth
+        request.session["problem"] = request.POST.get("regclas")
+        return redirect("training")
+    else:
+        return render(request, "rf.html")
