@@ -79,3 +79,15 @@ def targets(request):
     return render(request, "target.html", {
         "columns": columns
     })
+def modelcust(request):
+    if request.method=="post":
+        modeltype=request.POST.get("modeltype")
+        request.session["modeltype"]=modeltype
+        if modeltype=="XGBoost":
+            return redirect("xgboost")
+        elif modeltype=="Random Forest":
+            return redirect("rf")
+        else:
+            return redirect("dectree")
+    else:
+        return render(request,"modelcust.html")
