@@ -25,5 +25,7 @@ urlpatterns = [
     path("faqs/",views.faqs,name="faqs"),
     path("training/",views.training,name="training"),
     path("traintut/",views.traintut,name="traintut"),
-    path("features/",views.features,name="features")
+    path("features/",views.features,name="features"),
+    path("targets/",views.targets,name="targets"),
+    path("modelcust/",views.modelcust,name="modelcust")
 ]
