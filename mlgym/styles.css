@@ -5,6 +5,7 @@
   --appbar-bg: #333333;
   --appbar-text: #ffffff;
   --active-bg: #17752C;
+  --hover-color:blue;
 }
 
 [data-theme="dark"] {
@@ -14,6 +15,7 @@
   --appbar-bg: #1e1e1e;
   --appbar-text: #ffffff;
   --active-bg: #17752C;
+  --hover-color:greenyellow;
 }
 
 body {
@@ -34,7 +36,7 @@ a {
 }
 
 a:hover {
-  color: blue;
+  color: var(--hover-color);
 }
 
 .heading {
@@ -93,7 +95,7 @@ a:hover {
   gap: 8px;
 }
 
-.switch-label {
+#switch-label {
   color: var(--appbar-text);
   font-size: 16px;
 }
