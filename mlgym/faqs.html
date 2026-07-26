@@ -2,6 +2,11 @@
 <html lang="en">
     <head>
         <title>FAQs</title>
+        <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
         <link rel="stylesheet" href="styles.css">
         <script src="script.js" defer></script>
     </head>
@@ -31,8 +36,18 @@
         </ol>
         <h3>Check out these links if you want to learn more: </h3>
         <ul>
-            
+            <li><h3><a href="https://www.geeksforgeeks.org/machine-learning/unsupervised-learning/">Unsupervised Learning</a></h3></li>
+            <li><h3><a href="https://www.geeksforgeeks.org/machine-learning/supervised-machine-learning/">Supervised Learning</a></h3></li>
         </ul>
+        <h2 class="sub-heading">What is regression?</h2>
+        <h3>Regression is a type of supervised learning technique in Machine Learning where the ML Model predicts continuous values which are not limited to a list of specific classes. Most of the time, it is used to predict numerical values, like the price of houses.</h3>
+        <h3>Check out <a href="https://www.geeksforgeeks.org/machine-learning/regression-in-machine-learning/">this link</a> if you want to learn more</h3>
+        <h2 class="sub-heading">What is classification?</h2>
+        <h3>Classification is a type of supervised machine learning task where the ML model predicts some values which are limited to a group of classes of values. For example, predicting if a patient has lung cancer or not.</h3>
+        <h3>Check out <a href="https://www.datacamp.com/blog/classification-machine-learning">this link</a> if you want to learn more</h3>
+        <h2 class="sub-heading">What is XGBoost?</h2>
+        <h3>XGBoost is a type of gradient boosting technique used in ML.</h3>
+        <h3>Check out <a href="https://www.geeksforgeeks.org/machine-learning/xgboost/">this link</a> if you want to learn more</h3>
     </div>
     </body>
 </html>
