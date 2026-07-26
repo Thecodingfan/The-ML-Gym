@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Home Page</title>
+    <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+    </script>
     <link rel="stylesheet" href="styles.css">
     <script src="script.js" defer></script>
 </head>
@@ -16,7 +21,7 @@
         </div>
 
         <div class="switch-wrapper">
-            <span class="switch-label">Dark Mode</span>
+            <span id="switch-label">Dark Mode</span>
             <label class="switch">
                 <input type="checkbox" id="dark-toggle">
                 <span class="slider"></span>
