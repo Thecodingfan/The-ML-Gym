@@ -16,9 +16,48 @@ document.addEventListener("DOMContentLoaded", () => {
         text.textContent = "Light Mode";
         localStorage.setItem('theme', 'dark');
       } else {
-        document.documentElement.setAttribute('data-theme', 'light');
+        document.documentElement.removeAttribute('data-theme');
         text.textContent = "Dark Mode";
         localStorage.setItem('theme', 'light');
+      }
+    });
+  }
+  const selectWrapper = document.getElementById('custom-select');
+  const selectBox = document.getElementById('select-box');
+  const selectedLabel = document.getElementById('selected-label');
+  const hiddenInput = document.getElementById('model-input');
+  const options = document.querySelectorAll('.option');
+  if (selectBox && selectWrapper) {
+    selectBox.addEventListener('click', () => {
+      selectWrapper.classList.toggle('open');
+    });
+    options.forEach(option => {
+      option.addEventListener('click', () => {
+        const value = option.getAttribute('data-value');
+        const optionText = option.querySelector('span').innerText;
+
+        selectedLabel.innerText = optionText;
+        hiddenInput.value = value;
+        selectWrapper.classList.remove('open');
+      });
+    });
+    document.addEventListener('click', (e) => {
+      if (!selectWrapper.contains(e.target)) {
+        selectWrapper.classList.remove('open');
+      }
+    });
+  }
+  const modParamsForm = document.getElementById("modparams");
+  if (modParamsForm && hiddenInput) {
+    modParamsForm.addEventListener("submit", function (event) {
+      event.preventDefault();
+      const selectedModel = hiddenInput.value;
+      
+      localStorage.setItem("selected_model", selectedModel);
+
+      const successMsg = document.getElementById("success-message");
+      if (successMsg) {
+        successMsg.innerHTML = `Model configuration saved: <strong>${selectedModel}</strong>`;
       }
     });
   }
@@ -45,6 +84,7 @@ document.addEventListener("DOMContentLoaded", () => {
           try {
             localStorage.setItem("dataset_headers", JSON.stringify(headers));
             localStorage.setItem("dataset_filename", file.name);
+
             const successMsg = document.getElementById("success-message");
             if (successMsg) {
               successMsg.innerHTML = 'Successfully implemented!, proceed to <a href="select.html">column selection</a>';
