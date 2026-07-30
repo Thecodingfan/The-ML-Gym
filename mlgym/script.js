@@ -113,7 +113,7 @@ document.addEventListener("DOMContentLoaded", () => {
       localStorage.setItem("selected_features", JSON.stringify(selectedFeatures));
       const successMsg = document.getElementById("success-message");
       if (successMsg) {
-        successMsg.innerHTML = 'Selection saved! Proceed to model configuration.';
+        successMsg.innerHTML = 'Selection saved! Proceed to <a href="modparams.html">model configuration.</a>';
       }
     });
   }
