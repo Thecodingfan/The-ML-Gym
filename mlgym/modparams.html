@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+        <head>
+        <title>Model parameters</title>
+        <script>
+        if (localStorage.getItem('theme') === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        </script>
+        <link rel="stylesheet" href="styles.css">
+        <script src="script.js" defer></script>
+    </head>
+    <body>
+        <nav class="app-bar">
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="faqs.html">FAQs</a>
+                <a href="upload.html" class="active">Training</a>
+            </div>
+            <div class="switch-wrapper">
+                <span id="switch-label">Dark Mode</span>
+                <label class="switch">
+                    <input type="checkbox" id="dark-toggle">
+                    <span class="slider"></span>
+                </label>
+            </div>
+        </nav>
+        <div class="content">
+            <h1 class="heading">Model Options</h1>
+            <h3>Choose your ML model options below. Hover your cursor over model options if you are confused.</h3>
+            <form id="modparams">
+
+            </form>
+        </div>
+    </body>
+</html>
