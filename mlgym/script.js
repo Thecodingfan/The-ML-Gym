@@ -22,42 +22,78 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
-  const selectWrapper = document.getElementById('custom-select');
-  const selectBox = document.getElementById('select-box');
-  const selectedLabel = document.getElementById('selected-label');
-  const hiddenInput = document.getElementById('model-input');
-  const options = document.querySelectorAll('.option');
-  if (selectBox && selectWrapper) {
-    selectBox.addEventListener('click', () => {
-      selectWrapper.classList.toggle('open');
-    });
-    options.forEach(option => {
-      option.addEventListener('click', () => {
-        const value = option.getAttribute('data-value');
-        const optionText = option.querySelector('span').innerText;
+  const customSelects = document.querySelectorAll('.custom-select');
+  if (customSelects.length > 0) {
+    customSelects.forEach(selectWrapper => {
+      const selectBox = selectWrapper.querySelector('.select-box');
+      const selectedLabel = selectWrapper.querySelector('.selected-label') || selectWrapper.querySelector('#selected-label');
+      const options = selectWrapper.querySelectorAll('.option');
+      if (selectBox) {
+        selectBox.addEventListener('click', (e) => {
+          e.stopPropagation();
+          customSelects.forEach(other => {
+            if (other !== selectWrapper) {
+              other.classList.remove('open');
+            }
+          });
+          selectWrapper.classList.toggle('open');
+        });
+      }
+      options.forEach(option => {
+        option.addEventListener('click', () => {
+          const value = option.getAttribute('data-value');
+          const optionText = option.querySelector('span').innerText;
 
-        selectedLabel.innerText = optionText;
-        hiddenInput.value = value;
-        selectWrapper.classList.remove('open');
+          if (selectedLabel) {
+            selectedLabel.innerText = optionText;
+          }
+          if (selectWrapper.id === 'model-select' || selectWrapper.parentElement.id === 'modparams') {
+            const modelInput = document.getElementById('model-input');
+            if (modelInput && selectWrapper.id === 'model-select') {
+              modelInput.value = value;
+            }
+          }
+          if (selectWrapper.id === 'task-select') {
+            const taskInput = document.getElementById('task-input');
+            if (taskInput) {
+              taskInput.value = value;
+            }
+          }
+          if (!selectWrapper.id && !document.getElementById('model-select')) {
+            const fallbackInput = document.getElementById('model-input');
+            if (fallbackInput) fallbackInput.value = value;
+          }
+          selectWrapper.classList.remove('open');
+        });
       });
     });
     document.addEventListener('click', (e) => {
-      if (!selectWrapper.contains(e.target)) {
-        selectWrapper.classList.remove('open');
-      }
+      customSelects.forEach(selectWrapper => {
+        if (!selectWrapper.contains(e.target)) {
+          selectWrapper.classList.remove('open');
+        }
+      });
     });
   }
   const modParamsForm = document.getElementById("modparams");
-  if (modParamsForm && hiddenInput) {
+  if (modParamsForm) {
     modParamsForm.addEventListener("submit", function (event) {
       event.preventDefault();
-      const selectedModel = hiddenInput.value;
-      
+      const modelInput = document.getElementById('model-input');
+      const taskInput = document.getElementById('task-input');
+      const selectedModel = modelInput ? modelInput.value : '';
+      const selectedTask = taskInput ? taskInput.value : '';
       localStorage.setItem("selected_model", selectedModel);
-
+      if (selectedTask) {
+        localStorage.setItem("selected_task", selectedTask);
+      }
       const successMsg = document.getElementById("success-message");
       if (successMsg) {
-        successMsg.innerHTML = `Model configuration saved: <strong>${selectedModel}</strong>`;
+        if (selectedTask) {
+          successMsg.innerHTML = `Model configuration saved: <strong>${selectedModel}</strong> (${selectedTask})`;
+        } else {
+          successMsg.innerHTML = `Model configuration saved: <strong>${selectedModel}</strong>`;
+        }
       }
     });
   }
