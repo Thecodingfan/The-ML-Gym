@@ -2,10 +2,26 @@
 <html lang="en">
     <head>
         <title>FAQs</title>
-        <script>
-        if (localStorage.getItem('theme') === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-        }
+    <script>
+        (function() {
+            var theme = null;
+            try {
+                var urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.has('theme')) theme = urlParams.get('theme');
+            } catch(e) {}
+            if (!theme) {
+                try { theme = localStorage.getItem('theme'); } catch(e) {}
+            }
+            if (!theme && window.name) {
+                try {
+                    var data = JSON.parse(window.name);
+                    if (data && data.theme) theme = data.theme;
+                } catch(e) {}
+            }
+            if (theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
     </script>
         <link rel="stylesheet" href="styles.css">
         <script src="script.js" defer></script>
