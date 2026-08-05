@@ -3,9 +3,25 @@
     <head>
         <title>Upload</title>
         <script>
-        if (localStorage.getItem('theme') === 'dark') {
-            document.documentElement.setAttribute('data-theme', 'dark');
-        }
+        (function() {
+            var theme = null;
+            try {
+                var urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.has('theme')) theme = urlParams.get('theme');
+            } catch(e) {}
+            if (!theme) {
+                try { theme = localStorage.getItem('theme'); } catch(e) {}
+            }
+            if (!theme && window.name) {
+                try {
+                    var data = JSON.parse(window.name);
+                    if (data && data.theme) theme = data.theme;
+                } catch(e) {}
+            }
+            if (theme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
         </script>
         <link rel="stylesheet" href="styles.css">
         <script src="script.js" defer></script>
@@ -32,7 +48,10 @@
                 <label for="myfile">Select a file:</label>
                 <br>
                 <input type="file" id="myfile" name="myfile">
-                <input type="submit">
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <input type="submit" value="Upload CSV">
+                    <button type="button" id="load-sample-btn" style="padding: 10px 15px; cursor: pointer; border-radius: 4px; background: #4CAF50; color: white; border: none; font-weight: bold; font-family: inherit;">Load Sample Dataset</button>
+                </div>
             </form>
             <h3 id="success-message" style="color:green"></h3>
         </div>
