@@ -1,9 +1,14 @@
 document.addEventListener("DOMContentLoaded", () => {
   const APP_STATE = {};
-  
-  const URL_KEYS = ['theme', 'dataset_filename', 'selected_target', 'selected_features', 'selected_model', 'selected_task'];
+  const URL_KEYS = [
+    'theme',
+    'dataset_filename',
+    'selected_target',
+    'selected_features',
+    'selected_model',
+    'selected_task'
+  ];
   const ALL_KEYS = [...URL_KEYS, 'dataset_headers', 'dataset_raw_content'];
-
   const idb = {
     dbName: 'MLGymDB',
     storeName: 'kv',
@@ -25,7 +30,9 @@ document.addEventListener("DOMContentLoaded", () => {
           const req = tx.objectStore(this.storeName).get(key);
           req.onsuccess = () => resolve(req.result || null);
           req.onerror = () => resolve(null);
-        } catch (e) { resolve(null); }
+        } catch (e) {
+          resolve(null);
+        }
       });
     },
     async set(key, val) {
@@ -45,47 +52,6 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (e) {}
     }
   };
-
-  async function initAppState() {
-    for (const k of ALL_KEYS) {
-      try {
-        const lVal = localStorage.getItem(k);
-        if (lVal !== null && lVal !== undefined && lVal !== "") APP_STATE[k] = lVal;
-      } catch (e) {}
-      try {
-        const sVal = sessionStorage.getItem(k);
-        if (sVal !== null && sVal !== undefined && sVal !== "" && !APP_STATE[k]) APP_STATE[k] = sVal;
-      } catch (e) {}
-      
-      const idbVal = await idb.get(k);
-      if (idbVal !== null && idbVal !== undefined && idbVal !== "" && !APP_STATE[k]) {
-        APP_STATE[k] = idbVal;
-      }
-    }
-
-    try {
-      if (window.name) {
-        const parsed = JSON.parse(window.name);
-        if (parsed && typeof parsed === 'object') {
-          Object.keys(parsed).forEach(k => {
-            if (parsed[k] && !APP_STATE[k]) APP_STATE[k] = parsed[k];
-          });
-        }
-      }
-    } catch (e) {}
-
-    try {
-      const urlParams = new URLSearchParams(window.location.search);
-      urlParams.forEach((val, key) => {
-        if (val && val.trim() !== "" && key !== 'dataset_raw_content') APP_STATE[key] = val;
-      });
-    } catch (e) {}
-  }
-
-  initAppState().then(() => {
-    renderColumns();
-  });
-
   function parseJSONSafe(val) {
     if (!val) return null;
     if (typeof val === 'object') return val;
@@ -97,7 +63,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return val;
     }
   }
-
   function getAppStorage(key) {
     if (APP_STATE[key] !== undefined && APP_STATE[key] !== null && APP_STATE[key] !== "") {
       return typeof APP_STATE[key] === 'object' ? JSON.stringify(APP_STATE[key]) : String(APP_STATE[key]);
@@ -108,28 +73,23 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (e) {}
     return null;
   }
-
   async function setAppStorage(key, val) {
     const stringVal = typeof val === 'object' ? JSON.stringify(val) : String(val);
     APP_STATE[key] = stringVal;
-
     await idb.set(key, stringVal);
-
     if (key !== 'dataset_raw_content') {
       try { localStorage.setItem(key, stringVal); } catch (e) {}
       try { sessionStorage.setItem(key, stringVal); } catch (e) {}
     }
-
     try {
       let data = {};
-      if (window.name) { try { data = JSON.parse(window.name); } catch(e) {} }
+      if (window.name) { try { data = JSON.parse(window.name); } catch (e) {} }
       if (key !== 'dataset_raw_content' || stringVal.length < 500000) {
         data[key] = stringVal;
         window.name = JSON.stringify(data);
       }
     } catch (e) {}
   }
-
   async function removeAppStorage(key) {
     delete APP_STATE[key];
     await idb.remove(key);
@@ -143,10 +103,54 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     } catch (e) {}
   }
+  function utf8ToBase64(str) {
+    try {
+      const bytes = new TextEncoder().encode(str);
+      let binString = "";
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binString += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binString);
+    } catch (e) {
+      return "";
+    }
+  }
+  async function initAppState() {
+    for (const k of ALL_KEYS) {
+      try {
+        const lVal = localStorage.getItem(k);
+        if (lVal !== null && lVal !== undefined && lVal !== "") APP_STATE[k] = lVal;
+      } catch (e) {}
+      try {
+        const sVal = sessionStorage.getItem(k);
+        if (sVal !== null && sVal !== undefined && sVal !== "" && !APP_STATE[k]) APP_STATE[k] = sVal;
+      } catch (e) {}
 
+      const idbVal = await idb.get(k);
+      if (idbVal !== null && idbVal !== undefined && idbVal !== "" && !APP_STATE[k]) {
+        APP_STATE[k] = idbVal;
+      }
+    }
+    try {
+      if (window.name) {
+        const parsed = JSON.parse(window.name);
+        if (parsed && typeof parsed === 'object') {
+          Object.keys(parsed).forEach(k => {
+            if (parsed[k] && !APP_STATE[k]) APP_STATE[k] = parsed[k];
+          });
+        }
+      }
+    } catch (e) {}
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      urlParams.forEach((val, key) => {
+        if (val && val.trim() !== "" && key !== 'dataset_raw_content') APP_STATE[key] = val;
+      });
+    } catch (e) {}
+    initTheme();
+  }
   const toggleSwitch = document.getElementById("dark-toggle");
   const text = document.getElementById("switch-label");
-
   function applyTheme(theme) {
     if (theme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
@@ -158,15 +162,15 @@ document.addEventListener("DOMContentLoaded", () => {
       if (text) text.textContent = "Light Mode";
     }
   }
-
-  const storedTheme = getAppStorage('theme');
-  if (storedTheme === 'dark' || storedTheme === 'light') {
-    applyTheme(storedTheme);
-  } else {
-    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-    applyTheme(isDark ? 'dark' : 'light');
+  function initTheme() {
+    const storedTheme = getAppStorage('theme');
+    if (storedTheme === 'dark' || storedTheme === 'light') {
+      applyTheme(storedTheme);
+    } else {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      applyTheme(isDark ? 'dark' : 'light');
+    }
   }
-
   if (toggleSwitch) {
     toggleSwitch.addEventListener('change', function () {
       const newTheme = this.checked ? 'dark' : 'light';
@@ -174,15 +178,12 @@ document.addEventListener("DOMContentLoaded", () => {
       setAppStorage('theme', newTheme);
     });
   }
-
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a');
     if (!link) return;
-
     if (link.hasAttribute('download') || (link.href && link.href.startsWith('blob:'))) {
       return;
     }
-
     const href = link.getAttribute('href');
     if (href && !href.startsWith('#') && !href.startsWith('http://') && !href.startsWith('https://') && !href.startsWith('javascript:')) {
       try {
@@ -197,14 +198,12 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (err) {}
     }
   });
-
   const customSelects = document.querySelectorAll('.custom-select');
   if (customSelects.length > 0) {
     customSelects.forEach(selectWrapper => {
       const selectBox = selectWrapper.querySelector('.select-box');
       const selectedLabel = selectWrapper.querySelector('.selected-label') || selectWrapper.querySelector('#selected-label');
       const options = selectWrapper.querySelectorAll('.option');
-
       if (selectBox) {
         selectBox.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -214,40 +213,33 @@ document.addEventListener("DOMContentLoaded", () => {
           selectWrapper.classList.toggle('open');
         });
       }
-
       options.forEach(option => {
         option.addEventListener('click', () => {
           const value = option.getAttribute('data-value');
           const optionText = option.querySelector('span').innerText;
           if (selectedLabel) selectedLabel.innerText = optionText;
-
           if (selectWrapper.id === 'model-select' || selectWrapper.parentElement.id === 'modparams') {
             const modelInput = document.getElementById('model-input');
             if (modelInput && selectWrapper.id === 'model-select') modelInput.value = value;
           }
-
           if (selectWrapper.id === 'task-select') {
             const taskInput = document.getElementById('task-input');
             if (taskInput) taskInput.value = value;
           }
-
           if (!selectWrapper.id && !document.getElementById('model-select')) {
             const fallbackInput = document.getElementById('model-input');
             if (fallbackInput) fallbackInput.value = value;
           }
-
           selectWrapper.classList.remove('open');
         });
       });
     });
-
     document.addEventListener('click', (e) => {
       customSelects.forEach(selectWrapper => {
         if (!selectWrapper.contains(e.target)) selectWrapper.classList.remove('open');
       });
     });
   }
-
   const modParamsForm = document.getElementById("modparams");
   if (modParamsForm) {
     const savedModel = getAppStorage("selected_model");
@@ -260,17 +252,14 @@ document.addEventListener("DOMContentLoaded", () => {
       const taskInput = document.getElementById('task-input');
       if (taskInput) taskInput.value = savedTask;
     }
-
     modParamsForm.addEventListener("submit", async function (event) {
       event.preventDefault();
       const modelInput = document.getElementById('model-input');
       const taskInput = document.getElementById('task-input');
       const selectedModel = modelInput ? modelInput.value : '';
       const selectedTask = taskInput ? taskInput.value : '';
-
       await setAppStorage("selected_model", selectedModel);
       if (selectedTask) await setAppStorage("selected_task", selectedTask);
-
       const successHref = `success.html`;
       const successMsg = document.getElementById("success-message");
       if (successMsg) {
@@ -280,16 +269,12 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
-
   const uploadForm = document.getElementById("uploadform");
   const fileInput = document.getElementById("myfile");
   const successMsg = document.getElementById("success-message");
-
   async function processCSVFile(file) {
     if (!file) return;
-    
     await setAppStorage("dataset_filename", file.name);
-
     const reader = new FileReader();
     reader.onload = async function (e) {
       let fileContent = e.target.result;
@@ -297,12 +282,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (successMsg) successMsg.innerHTML = '<span style="color: #ff4d4d;">Selected file is empty!</span>';
         return;
       }
-
       if (fileContent.charCodeAt(0) === 0xFEFF) fileContent = fileContent.slice(1);
-
       await idb.set("dataset_raw_content", fileContent);
       APP_STATE["dataset_raw_content"] = fileContent;
-
       const lines = fileContent.split(/\r?\n/).filter(line => line.trim().length > 0);
       if (lines.length > 0) {
         const firstLine = lines[0].trim();
@@ -310,15 +292,12 @@ document.addEventListener("DOMContentLoaded", () => {
         if (firstLine.includes(";") && !firstLine.includes(",")) delimiter = ";";
         else if (firstLine.includes("\t") && !firstLine.includes(",")) delimiter = "\t";
         else if (firstLine.includes("|") && !firstLine.includes(",")) delimiter = "|";
-
         const headers = firstLine
           .split(delimiter)
           .map(h => h.trim().replace(/^["']|["']$/g, "").trim())
           .filter(h => h.length > 0);
-
         if (headers.length > 0) {
           await setAppStorage("dataset_headers", JSON.stringify(headers));
-
           const selectHref = `select.html`;
           if (successMsg) {
             successMsg.style.color = "green";
@@ -334,24 +313,19 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     reader.readAsText(file);
   }
-
   async function loadDemoData() {
     const demoHeaders = ["Age", "Income", "Education_Level", "Credit_Score", "Purchased"];
     const demoCsv = "Age,Income,Education_Level,Credit_Score,Purchased\n25,50000,Bachelors,650,1\n30,80000,Masters,720,1\n45,120000,PhD,780,0\n22,32000,HighSchool,580,0\n35,95000,Bachelors,710,1";
-    
     await setAppStorage("dataset_headers", JSON.stringify(demoHeaders));
     await setAppStorage("dataset_filename", "sample_housing_dataset.csv");
     await idb.set("dataset_raw_content", demoCsv);
     APP_STATE["dataset_raw_content"] = demoCsv;
-    
     return { headers: demoHeaders, filename: "sample_housing_dataset.csv" };
   }
-
   if (uploadForm && fileInput) {
     function updateDatasetStatus() {
       const existingFile = getAppStorage("dataset_filename");
       const rawHeaders = getAppStorage("dataset_headers");
-
       if (existingFile && rawHeaders && successMsg) {
         try {
           const hList = parseJSONSafe(rawHeaders);
@@ -361,7 +335,6 @@ document.addEventListener("DOMContentLoaded", () => {
             successMsg.innerHTML = `Active dataset: <strong>${existingFile}</strong> (${hList.length} columns detected).<br><br>` +
               `<a href="${selectHref}" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Column Selection →</a> ` +
               `<span style="margin-left: 10px; font-size: 14px;">(<a href="#" id="clear-dataset-btn" style="color: #ff4d4d; text-decoration: underline;">Clear dataset</a>)</span>`;
-
             const clearBtn = document.getElementById("clear-dataset-btn");
             if (clearBtn) {
               clearBtn.addEventListener("click", async function (e) {
@@ -379,9 +352,7 @@ document.addEventListener("DOMContentLoaded", () => {
         } catch (e) {}
       }
     }
-
     updateDatasetStatus();
-
     const sampleBtn = document.getElementById("load-sample-btn");
     if (sampleBtn) {
       sampleBtn.addEventListener("click", async function (e) {
@@ -395,14 +366,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       });
     }
-
     fileInput.addEventListener("change", async function () {
       if (fileInput.files && fileInput.files.length > 0) {
         await setAppStorage("dataset_filename", fileInput.files[0].name);
         await processCSVFile(fileInput.files[0]);
       }
     });
-
     uploadForm.addEventListener("submit", async function (event) {
       event.preventDefault();
       if (!fileInput.files || fileInput.files.length === 0) {
@@ -413,56 +382,44 @@ document.addEventListener("DOMContentLoaded", () => {
       await processCSVFile(fileInput.files[0]);
     });
   }
-
   const columnForm = document.getElementById("columnform");
   const targetSelect = document.getElementById("target-select");
   const featuresContainer = document.getElementById("features-container");
-
   function renderColumns() {
     if (!columnForm || !targetSelect || !featuresContainer) return;
-
     let rawHeaders = getAppStorage("dataset_headers");
     let headers = parseJSONSafe(rawHeaders);
-
     if (!Array.isArray(headers) || headers.length === 0) {
       featuresContainer.innerHTML = '<p style="color: #ff4d4d; font-weight: bold;">No active dataset found. Please <a href="upload.html">upload a CSV file first</a>.</p>';
       targetSelect.innerHTML = '<option value="">-- No Columns Available --</option>';
       return;
     }
-
     const savedTarget = getAppStorage("selected_target");
     let savedFeatures = parseJSONSafe(getAppStorage("selected_features")) || [];
-
     targetSelect.innerHTML = '<option value="">-- Select Target --</option>';
     featuresContainer.innerHTML = '';
-
     headers.forEach((header, index) => {
       const option = document.createElement("option");
       option.value = header;
       option.textContent = header;
       if (savedTarget === header) option.selected = true;
       targetSelect.appendChild(option);
-
       const div = document.createElement("div");
       div.className = "checkbox-item";
-
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.name = "features";
       checkbox.value = header;
       checkbox.id = `feature-${index}`;
       if (Array.isArray(savedFeatures) && savedFeatures.includes(header)) checkbox.checked = true;
-
       const label = document.createElement("label");
       label.htmlFor = `feature-${index}`;
       label.textContent = header;
-
       div.appendChild(checkbox);
       div.appendChild(label);
       featuresContainer.appendChild(div);
     });
   }
-
   if (columnForm && targetSelect && featuresContainer) {
     columnForm.addEventListener("submit", async function (event) {
       event.preventDefault();
@@ -470,25 +427,20 @@ document.addEventListener("DOMContentLoaded", () => {
       const selectedFeatures = Array.from(
         document.querySelectorAll('input[name="features"]:checked')
       ).map(cb => cb.value);
-
       if (!selectedTarget) {
         alert("Please select a target column!");
         return;
       }
-
       if (selectedFeatures.length === 0) {
         alert("Please select at least one feature column!");
         return;
       }
-
       if (selectedFeatures.includes(selectedTarget)) {
         alert("Target column cannot also be selected as a feature!");
         return;
       }
-
       await setAppStorage("selected_target", selectedTarget);
       await setAppStorage("selected_features", JSON.stringify(selectedFeatures));
-
       const modHref = `modparams.html`;
       const successMsg = document.getElementById("success-message");
       if (successMsg) {
@@ -498,7 +450,6 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
-
   async function buildPythonCode() {
     let rawFilename = getAppStorage("dataset_filename");
     let filename = parseJSONSafe(rawFilename);
@@ -507,39 +458,29 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       filename = filename.trim().replace(/^["']|["']$/g, "");
     }
-
     let datasetCsvString = APP_STATE["dataset_raw_content"] || await idb.get("dataset_raw_content") || getAppStorage("dataset_raw_content") || "";
-
     let rawHeaders = getAppStorage("dataset_headers") || await idb.get("dataset_headers");
     let parsedHeaders = parseJSONSafe(rawHeaders) || [];
-
     let target = getAppStorage("selected_target") || await idb.get("selected_target");
     if (typeof target === 'string') target = target.replace(/^["']|["']$/g, "");
-
     if (!target && parsedHeaders.length > 0) {
       target = parsedHeaders[parsedHeaders.length - 1];
     }
-
     let features = parseJSONSafe(getAppStorage("selected_features")) || parseJSONSafe(await idb.get("selected_features"));
-    
     if (!Array.isArray(features) || features.length === 0) {
       if (Array.isArray(parsedHeaders) && parsedHeaders.length > 0) {
         features = parsedHeaders.filter(h => h !== target);
       }
     }
-
     if (!target) target = "target";
     if (!Array.isArray(features) || features.length === 0) {
       features = ["feature_1", "feature_2"];
     }
-
     const model = (getAppStorage("selected_model") || "random forest").toLowerCase();
     const task = (getAppStorage("selected_task") || "classification").toLowerCase();
-
     let modelImport = "";
     let modelInit = "";
     let modelSaveCode = "";
-
     if (model.includes("xgboost")) {
       modelImport = "import xgboost as xgb";
       modelInit = task === "regression" ? "model = xgb.XGBRegressor()" : "model = xgb.XGBClassifier()";
@@ -575,20 +516,13 @@ model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy']
         modelInit = "model = RandomForestClassifier(n_estimators=100, random_state=42)";
       }
     }
-
     const evalPrediction = (model.includes("tensorflow") || model.includes("keras") || model.includes("neural")) && task !== 'regression'
       ? '(model.predict(X_test) > 0.5).astype(int)'
       : 'model.predict(X_test)';
-
     let embeddedB64 = "";
     if (datasetCsvString && typeof datasetCsvString === 'string' && datasetCsvString.trim().length > 0) {
-      try {
-        embeddedB64 = btoa(unescape(encodeURIComponent(datasetCsvString)));
-      } catch (e) {
-        embeddedB64 = "";
-      }
+      embeddedB64 = utf8ToBase64(datasetCsvString);
     }
-
     return `import pandas as pd
 import numpy as np
 import os, glob, io, base64
@@ -671,7 +605,6 @@ ${task === 'regression'
 
 ${modelSaveCode}`;
   }
-
   async function downloadNotebook() {
     const pythonCode = await buildPythonCode();
     const notebookData = {
@@ -695,36 +628,33 @@ ${modelSaveCode}`;
       nbformat: 4,
       nbformat_minor: 2
     };
-
     const jsonString = JSON.stringify(notebookData, null, 2);
     const blob = new Blob([jsonString], { type: "application/json;charset=utf-8" });
     const blobUrl = URL.createObjectURL(blob);
-
     const downloadAnchor = document.createElement('a');
     downloadAnchor.href = blobUrl;
     downloadAnchor.setAttribute("download", "ml_gym_model.ipynb");
     downloadAnchor.style.display = "none";
-    
     document.body.appendChild(downloadAnchor);
     downloadAnchor.click();
-
     setTimeout(() => {
       downloadAnchor.remove();
       URL.revokeObjectURL(blobUrl);
     }, 1000);
   }
-
   const btnDownload = document.getElementById("btn-download");
   const btnColab = document.getElementById("btn-colab");
   const btnKaggle = document.getElementById("btn-kaggle");
-
   if (btnDownload) {
     btnDownload.addEventListener("click", async (e) => {
       e.preventDefault();
+      const origText = btnDownload.innerText;
+      btnDownload.innerText = "Generating...";
       await downloadNotebook();
+      btnDownload.innerText = "Downloaded!";
+      setTimeout(() => { btnDownload.innerText = origText; }, 2000);
     });
   }
-
   if (btnColab) {
     btnColab.addEventListener("click", async (e) => {
       e.preventDefault();
@@ -735,7 +665,6 @@ ${modelSaveCode}`;
       }
     });
   }
-
   if (btnKaggle) {
     btnKaggle.addEventListener("click", async (e) => {
       e.preventDefault();
@@ -746,4 +675,7 @@ ${modelSaveCode}`;
       }
     });
   }
+  initAppState().then(() => {
+    renderColumns();
+  });
 });
