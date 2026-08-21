@@ -252,7 +252,7 @@ const successMsg = document.getElementById("success-message");
       if (successMsg) {
         successMsg.style.color = "green";
         successMsg.innerHTML = `Model configuration saved: <strong>${selectedModel}</strong> (${selectedTask})!<br><br>` +
-          `<a href="${successHref}" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Export →</a>`;
+          `<a href="${successHref}" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Export</a>`;
       }
     });
   }
@@ -287,7 +287,7 @@ const headers = firstLine.split(delimiter)
           if (successMsg) {
             successMsg.style.color = "green";
             successMsg.innerHTML = `Successfully uploaded <strong>${file.name}</strong> (${headers.length} columns detected)!<br><br>` +
-              `<a href="select.html" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Column Selection →</a>`;
+              `<a href="select.html" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Column Selection </a>`;
           }
         } else if (successMsg) {
           successMsg.innerHTML = '<span style="color:#ff4d4d;">Could not parse columns from CSV file.</span>';
@@ -317,7 +317,7 @@ const hList = parseJSONSafe(rawHeaders);
           if (Array.isArray(hList)) {
             successMsg.style.color = "green";
             successMsg.innerHTML = `Active dataset: <strong>${existingFile}</strong> (${hList.length} columns detected).<br><br>` +
-              `<a href="select.html" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Column Selection →</a> ` +
+              `<a href="select.html" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Column Selection</a> ` +
               `<span style="margin-left:10px;font-size:14px;">(<a href="#" id="clear-dataset-btn" style="color:#ff4d4d;text-decoration:underline;">Clear dataset</a>)</span>`;
 const clearBtn = document.getElementById("clear-dataset-btn");
             if (clearBtn) {
@@ -345,7 +345,7 @@ const demo = await loadDemoData();
         if (successMsg) {
           successMsg.style.color = "green";
           successMsg.innerHTML = `Loaded Sample Dataset: <strong>${demo.filename}</strong> (${demo.headers.length} columns detected)!<br><br>` +
-            `<a href="select.html" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Column Selection →</a>`;
+            `<a href="select.html" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Column Selection</a>`;
         }
       });
     }
@@ -429,7 +429,7 @@ const successMsg = document.getElementById("success-message");
       if (successMsg) {
         successMsg.style.color = "green";
         successMsg.innerHTML = `Selection saved!<br><br>` +
-          `<a href="${modHref}" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Model Options →</a>`;
+          `<a href="${modHref}" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Model Options</a>`;
       }
     });
   }
