@@ -1,5 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
+
   const APP_STATE = {};
+
   const URL_KEYS = [
     'theme',
     'dataset_filename',
@@ -8,7 +10,9 @@ document.addEventListener("DOMContentLoaded", () => {
     'selected_model',
     'selected_task'
   ];
+
   const ALL_KEYS = [...URL_KEYS, 'dataset_headers', 'dataset_raw_content'];
+
   const idb = {
     dbName: 'MLGymDB',
     storeName: 'kv',
@@ -52,6 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (e) {}
     }
   };
+
   function parseJSONSafe(val) {
     if (!val) return null;
     if (typeof val === 'object') return val;
@@ -63,6 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return val;
     }
   }
+
   function getAppStorage(key) {
     if (APP_STATE[key] !== undefined && APP_STATE[key] !== null && APP_STATE[key] !== "") {
       return typeof APP_STATE[key] === 'object'
@@ -75,6 +81,7 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (e) {}
     return null;
   }
+
   async function setAppStorage(key, val) {
     const stringVal = typeof val === 'object' ? JSON.stringify(val) : String(val);
     APP_STATE[key] = stringVal;
@@ -94,6 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     } catch (e) {}
   }
+
   async function removeAppStorage(key) {
     delete APP_STATE[key];
     await idb.remove(key);
@@ -107,6 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     } catch (e) {}
   }
+
   async function initAppState() {
     for (const k of ALL_KEYS) {
       try {
@@ -146,8 +155,10 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (e) {}
     initTheme();
   }
+
   const toggleSwitch = document.getElementById("dark-toggle");
   const text = document.getElementById("switch-label");
+
   function applyTheme(theme) {
     if (theme === 'dark') {
       document.documentElement.setAttribute('data-theme', 'dark');
@@ -159,6 +170,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (text) text.textContent = "Light Mode";
     }
   }
+
   function initTheme() {
     const storedTheme = getAppStorage('theme');
     if (storedTheme === 'dark' || storedTheme === 'light') {
@@ -169,6 +181,7 @@ document.addEventListener("DOMContentLoaded", () => {
       applyTheme(isDark ? 'dark' : 'light');
     }
   }
+
   if (toggleSwitch) {
     toggleSwitch.addEventListener('change', function () {
       const newTheme = this.checked ? 'dark' : 'light';
@@ -176,6 +189,7 @@ document.addEventListener("DOMContentLoaded", () => {
       setAppStorage('theme', newTheme);
     });
   }
+
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a');
     if (!link) return;
@@ -205,6 +219,7 @@ document.addEventListener("DOMContentLoaded", () => {
       } catch (err) {}
     }
   });
+
   const customSelects = document.querySelectorAll('.custom-select');
   if (customSelects.length > 0) {
     customSelects.forEach(selectWrapper => {
@@ -263,6 +278,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
       });
     });
+
     document.addEventListener('click', (e) => {
       customSelects.forEach(selectWrapper => {
         if (!selectWrapper.contains(e.target)) {
@@ -271,6 +287,7 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
+
   const modParamsForm = document.getElementById("modparams");
   if (modParamsForm) {
     const savedModel = getAppStorage("selected_model");
@@ -308,9 +325,11 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
   const uploadForm = document.getElementById("uploadform");
   const fileInput = document.getElementById("myfile");
   const successMsg = document.getElementById("success-message");
+
   async function processCSVFile(file) {
     if (!file) return;
     await setAppStorage("dataset_filename", file.name);
@@ -381,6 +400,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     reader.readAsText(file);
   }
+
   async function loadDemoData() {
     const demoHeaders = [
       "Age",
@@ -411,6 +431,7 @@ document.addEventListener("DOMContentLoaded", () => {
       filename: "sample_housing_dataset.csv"
     };
   }
+
   if (uploadForm && fileInput) {
     function updateDatasetStatus() {
       const existingFile =
@@ -492,12 +513,14 @@ document.addEventListener("DOMContentLoaded", () => {
       );
     });
   }
+
   const columnForm =
     document.getElementById("columnform");
   const targetSelect =
     document.getElementById("target-select");
   const featuresContainer =
     document.getElementById("features-container");
+
   function renderColumns() {
     if (
       !columnForm ||
@@ -516,7 +539,6 @@ document.addEventListener("DOMContentLoaded", () => {
     ) {
       featuresContainer.innerHTML =
         '<p style="color:#ff4d4d;font-weight:bold;">No active dataset found. Please <a href="upload.html">upload a CSV file first</a>.</p>';
-
       targetSelect.innerHTML =
         '<option value="">-- No Columns Available --</option>';
       return;
@@ -563,6 +585,7 @@ document.addEventListener("DOMContentLoaded", () => {
       featuresContainer.appendChild(div);
     });
   }
+
   if (
     columnForm &&
     targetSelect &&
@@ -613,11 +636,15 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   }
+
   async function buildPythonCode() {
+
     let rawFilename =
       getAppStorage("dataset_filename");
+
     let filename =
       parseJSONSafe(rawFilename);
+
     if (
       typeof filename !== 'string' ||
       !filename.trim()
@@ -629,18 +656,23 @@ document.addEventListener("DOMContentLoaded", () => {
           .trim()
           .replace(/^["']|["']$/g, "");
     }
+
     let rawHeaders =
       getAppStorage("dataset_headers") ||
       await idb.get("dataset_headers");
+
     let parsedHeaders =
       parseJSONSafe(rawHeaders) || [];
+
     let target =
       getAppStorage("selected_target") ||
       await idb.get("selected_target");
+
     if (typeof target === 'string') {
       target =
         target.replace(/^["']|["']$/g, "");
     }
+
     if (
       !target &&
       parsedHeaders.length > 0
@@ -650,6 +682,7 @@ document.addEventListener("DOMContentLoaded", () => {
           parsedHeaders.length - 1
         ];
     }
+
     let features =
       parseJSONSafe(
         getAppStorage("selected_features")
@@ -657,6 +690,7 @@ document.addEventListener("DOMContentLoaded", () => {
       parseJSONSafe(
         await idb.get("selected_features")
       );
+
     if (
       !Array.isArray(features) ||
       features.length === 0
@@ -671,9 +705,11 @@ document.addEventListener("DOMContentLoaded", () => {
           );
       }
     }
+
     if (!target) {
       target = "target";
     }
+
     if (
       !Array.isArray(features) ||
       features.length === 0
@@ -683,138 +719,222 @@ document.addEventListener("DOMContentLoaded", () => {
         "feature_2"
       ];
     }
+
     const model =
       (
         getAppStorage("selected_model") ||
         "random forest"
       ).toLowerCase();
+
     const task =
       (
         getAppStorage("selected_task") ||
         "classification"
       ).toLowerCase();
+
     let modelImport = "";
+
     let modelInit = "";
+
     let modelSaveCode = "";
+
     let usePipeline = false;
+
     let isTensorFlow = false;
+
     if (model.includes("xgboost")) {
+
       modelImport = "import xgboost as xgb";
+
       modelInit =
         task === "regression"
           ? "model = xgb.XGBRegressor(n_estimators=100, max_depth=6, random_state=42)"
           : "model = xgb.XGBClassifier(n_estimators=100, max_depth=6, random_state=42)";
+
       usePipeline = true;
+
       modelSaveCode =
         "joblib.dump(pipeline, 'ml_gym_model.pkl')\n" +
         "print('Saved fitted preprocessing pipeline and model to ml_gym_model.pkl')";
+
     } else if (model.includes("svm")) {
+
       modelImport =
         task === "regression"
           ? "from sklearn.svm import SVR"
           : "from sklearn.svm import SVC";
+
       modelInit =
         task === "regression"
           ? "model = SVR()"
           : "model = SVC()";
+
       usePipeline = true;
+
       modelSaveCode =
         "joblib.dump(pipeline, 'ml_gym_model.pkl')\n" +
         "print('Saved fitted preprocessing pipeline and model to ml_gym_model.pkl')";
+
     } else if (
       model.includes("tensorflow") ||
       model.includes("keras") ||
       model.includes("neural")
     ) {
+
+      /*
+       * OPTION 2:
+       * Save the TensorFlow model and the fitted sklearn
+       * preprocessing pipeline separately.
+       */
+
       modelSaveCode =
+        "joblib.dump(preprocessor, 'ml_gym_preprocessor.pkl')\n" +
         "model.save('ml_gym_model.keras')\n" +
-        "print('Saved trained model binary & weights to ml_gym_model.keras')";
+        "print('Saved fitted preprocessing pipeline to ml_gym_preprocessor.pkl')\n" +
+        "print('Saved trained TensorFlow model to ml_gym_model.keras')";
+
       modelImport =
         "import tensorflow as tf\n" +
         "from tensorflow.keras.models import Sequential\n" +
         "from tensorflow.keras.layers import Dense";
+
       isTensorFlow = true;
+
       if (task === "regression") {
+
         modelInit = `model = Sequential([
     Dense(64, activation='relu', input_shape=(X_train_processed.shape[1],)),
     Dense(32, activation='relu'),
     Dense(1)
 ])
-model.compile(optimizer='adam', loss='mse', metrics=['mae'])`;
+
+model.compile(
+    optimizer='adam',
+    loss='mse',
+    metrics=['mae']
+)`;
+
       } else {
+
         modelInit = `model = Sequential([
     Dense(64, activation='relu', input_shape=(X_train_processed.shape[1],)),
     Dense(32, activation='relu'),
     Dense(1, activation='sigmoid')
 ])
-model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])`;
+
+model.compile(
+    optimizer='adam',
+    loss='binary_crossentropy',
+    metrics=['accuracy']
+)`;
+
       }
+
     } else {
+
       modelImport =
         task === "regression"
           ? "from sklearn.ensemble import RandomForestRegressor"
           : "from sklearn.ensemble import RandomForestClassifier";
+
       modelInit =
         task === "regression"
           ? "model = RandomForestRegressor(n_estimators=100, max_depth=15, max_samples=0.8, n_jobs=-1, random_state=42)"
           : "model = RandomForestClassifier(n_estimators=100, max_depth=15, max_samples=0.8, n_jobs=-1, random_state=42)";
+
       usePipeline = true;
+
       modelSaveCode =
         "joblib.dump(pipeline, 'ml_gym_model.pkl')\n" +
         "print('Saved fitted preprocessing pipeline and model to ml_gym_model.pkl')";
+
     }
+
     const metricsImport =
       task === 'regression'
         ? 'mean_squared_error, r2_score'
         : 'accuracy_score, classification_report';
+
     const featureProcessingCode =
       isTensorFlow
         ? `numeric_cols = X.select_dtypes(include=[np.number]).columns.tolist()
+
 categorical_cols = X.select_dtypes(include=['object', 'category']).columns.tolist()
+
 numeric_transformer = Pipeline([
     ("imputer", SimpleImputer(strategy="mean"))
 ])
+
 categorical_transformer = Pipeline([
     ("imputer", SimpleImputer(strategy="most_frequent")),
-    ("encoder", OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1))
+    ("encoder", OrdinalEncoder(
+        handle_unknown="use_encoded_value",
+        unknown_value=-1
+    ))
 ])
+
 preprocessor = ColumnTransformer([
     ("num", numeric_transformer, numeric_cols),
     ("cat", categorical_transformer, categorical_cols)
 ])
+
 X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
 )
+
 X_train_processed = preprocessor.fit_transform(X_train)
+
 X_test_processed = preprocessor.transform(X_test)
+
 ${modelInit}
+
 ${modelImport.includes("tensorflow")
   ? "model.fit(X_train_processed, y_train, epochs=20, batch_size=32, validation_split=0.1)"
   : ""}
+
 `
         : `numeric_cols = X.select_dtypes(include=[np.number]).columns.tolist()
+
 categorical_cols = X.select_dtypes(include=['object', 'category']).columns.tolist()
+
 numeric_transformer = Pipeline([
     ("imputer", SimpleImputer(strategy="mean"))
 ])
+
 categorical_transformer = Pipeline([
     ("imputer", SimpleImputer(strategy="most_frequent")),
-    ("encoder", OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1))
+    ("encoder", OrdinalEncoder(
+        handle_unknown="use_encoded_value",
+        unknown_value=-1
+    ))
 ])
+
 preprocessor = ColumnTransformer([
     ("num", numeric_transformer, numeric_cols),
     ("cat", categorical_transformer, categorical_cols)
 ])
+
 ${modelInit}
+
 pipeline = Pipeline([
     ("preprocessor", preprocessor),
     ("model", model)
 ])
+
 X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=42
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
 )
+
 pipeline.fit(X_train, y_train)
+
 `;
+
     const evalPrediction =
       isTensorFlow
         ? (
@@ -823,70 +943,129 @@ pipeline.fit(X_train, y_train)
             : 'model.predict(X_test_processed).ravel()'
         )
         : 'pipeline.predict(X_test)';
+
     const evaluationCode =
       task === 'regression'
         ? `print("MSE:", mean_squared_error(y_test, y_pred))
+
 print("R2 Score:", r2_score(y_test, y_pred))`
         : `print("Accuracy:", accuracy_score(y_test, y_pred))
+
 print(classification_report(y_test, y_pred))`;
 
     return `import pandas as pd
+
 import numpy as np
+
 import os
+
 import glob
+
 import joblib
+
 from sklearn.model_selection import train_test_split
+
 from sklearn.preprocessing import OrdinalEncoder, LabelEncoder
+
 from sklearn.impute import SimpleImputer
+
 from sklearn.compose import ColumnTransformer
+
 from sklearn.pipeline import Pipeline
+
 from sklearn.metrics import ${metricsImport}
+
 ${modelImport}
+
 filename = '${filename}'
+
 df = None
+
 if os.path.exists(filename):
+
     df = pd.read_csv(filename)
+
 if df is None:
+
     kaggle_matches = glob.glob(f'/kaggle/input/**/{filename}', recursive=True)
+
     if kaggle_matches:
+
         filename = kaggle_matches[0]
+
         df = pd.read_csv(filename)
+
 if df is None:
+
     try:
+
         from google.colab import files
+
         print(f"File '{filename}' not found locally or in Kaggle paths. Please upload '{filename}':")
+
         uploaded = files.upload()
+
         if uploaded:
+
             uploaded_name = list(uploaded.keys())[0]
+
             df = pd.read_csv(uploaded_name)
+
     except ImportError:
+
         pass
+
 if df is None:
+
     raise FileNotFoundError(
+
         f"Could not locate '{filename}'. Please place '{filename}' in your workspace "
+
         "directory or attach it in Kaggle/Colab."
+
     )
+
 feature_cols = ${JSON.stringify(features)}
+
 target_col = '${target}'
+
 feature_cols = [col for col in feature_cols if col in df.columns]
+
 if target_col not in df.columns:
+
     raise ValueError(
+
         f"Target column '{target_col}' not found in dataset. "
+
         f"Found columns: {list(df.columns)}"
+
     )
+
 X = df[feature_cols].copy()
+
 y = df[target_col].copy()
+
 valid_target_mask = y.notnull()
+
 X = X.loc[valid_target_mask]
+
 y = y.loc[valid_target_mask]
+
 if y.dtype == 'object' or str(y.dtype) == 'category':
+
     target_encoder = LabelEncoder()
+
     y = target_encoder.fit_transform(y.astype(str))
+
 ${featureProcessingCode}
+
 y_pred = ${evalPrediction}
+
 ${evaluationCode}
+
 ${modelSaveCode}`;
   }
+
   async function downloadNotebook() {
     const pythonCode =
       await buildPythonCode();
@@ -958,6 +1137,7 @@ ${modelSaveCode}`;
       URL.revokeObjectURL(blobUrl);
     }, 1000);
   }
+
   const btnDownload =
     document.getElementById(
       "btn-download"
@@ -1025,6 +1205,7 @@ ${modelSaveCode}`;
       }
     );
   }
+
   initAppState().then(() => {
     renderColumns();
   });
