@@ -65,7 +65,9 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function getAppStorage(key) {
     if (APP_STATE[key] !== undefined && APP_STATE[key] !== null && APP_STATE[key] !== "") {
-      return typeof APP_STATE[key] === 'object' ? JSON.stringify(APP_STATE[key]) : String(APP_STATE[key]);
+      return typeof APP_STATE[key] === 'object'
+        ? JSON.stringify(APP_STATE[key])
+        : String(APP_STATE[key]);
     }
     try {
       const val = localStorage.getItem(key) || sessionStorage.getItem(key);
@@ -83,7 +85,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     try {
       let data = {};
-      if (window.name) { try { data = JSON.parse(window.name); } catch (e) {} }
+      if (window.name) {
+        try { data = JSON.parse(window.name); } catch (e) {}
+      }
       if (key !== 'dataset_raw_content' || stringVal.length < 500000) {
         data[key] = stringVal;
         window.name = JSON.stringify(data);
@@ -107,11 +111,15 @@ document.addEventListener("DOMContentLoaded", () => {
     for (const k of ALL_KEYS) {
       try {
         const lVal = localStorage.getItem(k);
-        if (lVal !== null && lVal !== undefined && lVal !== "") APP_STATE[k] = lVal;
+        if (lVal !== null && lVal !== undefined && lVal !== "") {
+          APP_STATE[k] = lVal;
+        }
       } catch (e) {}
       try {
         const sVal = sessionStorage.getItem(k);
-        if (sVal !== null && sVal !== undefined && sVal !== "" && !APP_STATE[k]) APP_STATE[k] = sVal;
+        if (sVal !== null && sVal !== undefined && sVal !== "" && !APP_STATE[k]) {
+          APP_STATE[k] = sVal;
+        }
       } catch (e) {}
       const idbVal = await idb.get(k);
       if (idbVal !== null && idbVal !== undefined && idbVal !== "" && !APP_STATE[k]) {
@@ -131,7 +139,9 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const urlParams = new URLSearchParams(window.location.search);
       urlParams.forEach((val, key) => {
-        if (val && val.trim() !== "" && key !== 'dataset_raw_content') APP_STATE[key] = val;
+        if (val && val.trim() !== "" && key !== 'dataset_raw_content') {
+          APP_STATE[key] = val;
+        }
       });
     } catch (e) {}
     initTheme();
@@ -154,7 +164,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (storedTheme === 'dark' || storedTheme === 'light') {
       applyTheme(storedTheme);
     } else {
-      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const isDark =
+        document.documentElement.getAttribute('data-theme') === 'dark';
       applyTheme(isDark ? 'dark' : 'light');
     }
   }
@@ -168,11 +179,20 @@ document.addEventListener("DOMContentLoaded", () => {
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a');
     if (!link) return;
-    if (link.hasAttribute('download') || (link.href && link.href.startsWith('blob:'))) {
+    if (
+      link.hasAttribute('download') ||
+      (link.href && link.href.startsWith('blob:'))
+    ) {
       return;
     }
     const href = link.getAttribute('href');
-    if (href && !href.startsWith('#') && !href.startsWith('http://') && !href.startsWith('https://') && !href.startsWith('javascript:')) {
+    if (
+      href &&
+      !href.startsWith('#') &&
+      !href.startsWith('http://') &&
+      !href.startsWith('https://') &&
+      !href.startsWith('javascript:')
+    ) {
       try {
         const url = new URL(link.href, window.location.href);
         URL_KEYS.forEach(k => {
@@ -189,13 +209,17 @@ document.addEventListener("DOMContentLoaded", () => {
   if (customSelects.length > 0) {
     customSelects.forEach(selectWrapper => {
       const selectBox = selectWrapper.querySelector('.select-box');
-      const selectedLabel = selectWrapper.querySelector('.selected-label') || selectWrapper.querySelector('#selected-label');
+      const selectedLabel =
+        selectWrapper.querySelector('.selected-label') ||
+        selectWrapper.querySelector('#selected-label');
       const options = selectWrapper.querySelectorAll('.option');
       if (selectBox) {
         selectBox.addEventListener('click', (e) => {
           e.stopPropagation();
           customSelects.forEach(other => {
-            if (other !== selectWrapper) other.classList.remove('open');
+            if (other !== selectWrapper) {
+              other.classList.remove('open');
+            }
           });
           selectWrapper.classList.toggle('open');
         });
@@ -204,18 +228,36 @@ document.addEventListener("DOMContentLoaded", () => {
         option.addEventListener('click', () => {
           const value = option.getAttribute('data-value');
           const optionText = option.querySelector('span').innerText;
-          if (selectedLabel) selectedLabel.innerText = optionText;
-          if (selectWrapper.id === 'model-select' || selectWrapper.parentElement.id === 'modparams') {
+          if (selectedLabel) {
+            selectedLabel.innerText = optionText;
+          }
+          if (
+            selectWrapper.id === 'model-select' ||
+            selectWrapper.parentElement.id === 'modparams'
+          ) {
             const modelInput = document.getElementById('model-input');
-            if (modelInput && selectWrapper.id === 'model-select') modelInput.value = value;
+            if (
+              modelInput &&
+              selectWrapper.id === 'model-select'
+            ) {
+              modelInput.value = value;
+            }
           }
           if (selectWrapper.id === 'task-select') {
             const taskInput = document.getElementById('task-input');
-            if (taskInput) taskInput.value = value;
+            if (taskInput) {
+              taskInput.value = value;
+            }
           }
-          if (!selectWrapper.id && !document.getElementById('model-select')) {
-            const fallbackInput = document.getElementById('model-input');
-            if (fallbackInput) fallbackInput.value = value;
+          if (
+            !selectWrapper.id &&
+            !document.getElementById('model-select')
+          ) {
+            const fallbackInput =
+              document.getElementById('model-input');
+            if (fallbackInput) {
+              fallbackInput.value = value;
+            }
           }
           selectWrapper.classList.remove('open');
         });
@@ -223,7 +265,9 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     document.addEventListener('click', (e) => {
       customSelects.forEach(selectWrapper => {
-        if (!selectWrapper.contains(e.target)) selectWrapper.classList.remove('open');
+        if (!selectWrapper.contains(e.target)) {
+          selectWrapper.classList.remove('open');
+        }
       });
     });
   }
@@ -233,11 +277,15 @@ document.addEventListener("DOMContentLoaded", () => {
     const savedTask = getAppStorage("selected_task");
     if (savedModel) {
       const modelInput = document.getElementById('model-input');
-      if (modelInput) modelInput.value = savedModel;
+      if (modelInput) {
+        modelInput.value = savedModel;
+      }
     }
     if (savedTask) {
       const taskInput = document.getElementById('task-input');
-      if (taskInput) taskInput.value = savedTask;
+      if (taskInput) {
+        taskInput.value = savedTask;
+      }
     }
     modParamsForm.addEventListener("submit", async function (event) {
       event.preventDefault();
@@ -246,12 +294,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const selectedModel = modelInput ? modelInput.value : '';
       const selectedTask = taskInput ? taskInput.value : '';
       await setAppStorage("selected_model", selectedModel);
-      if (selectedTask) await setAppStorage("selected_task", selectedTask);
+      if (selectedTask) {
+        await setAppStorage("selected_task", selectedTask);
+      }
       const successHref = `success.html`;
-      const successMsg = document.getElementById("success-message");
+      const successMsg =
+        document.getElementById("success-message");
       if (successMsg) {
         successMsg.style.color = "green";
-        successMsg.innerHTML = `Model configuration saved: <strong>${selectedModel}</strong> (${selectedTask})!<br><br>` +
+        successMsg.innerHTML =
+          `Model configuration saved: <strong>${selectedModel}</strong> (${selectedTask})!<br><br>` +
           `<a href="${successHref}" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Export</a>`;
       }
     });
@@ -266,60 +318,116 @@ document.addEventListener("DOMContentLoaded", () => {
     reader.onload = async function (e) {
       let fileContent = e.target.result;
       if (!fileContent || fileContent.trim() === "") {
-        if (successMsg) successMsg.innerHTML = '<span style="color:#ff4d4d;">Selected file is empty!</span>';
+        if (successMsg) {
+          successMsg.innerHTML =
+            '<span style="color:#ff4d4d;">Selected file is empty!</span>';
+        }
         return;
       }
-      if (fileContent.charCodeAt(0) === 0xFEFF) fileContent = fileContent.slice(1);
+      if (fileContent.charCodeAt(0) === 0xFEFF) {
+        fileContent = fileContent.slice(1);
+      }
       await idb.set("dataset_raw_content", fileContent);
       APP_STATE["dataset_raw_content"] = fileContent;
-      const lines = fileContent.split(/\r?\n/).filter(line => line.trim().length > 0);
+      const lines = fileContent
+        .split(/\r?\n/)
+        .filter(line => line.trim().length > 0);
       if (lines.length > 0) {
         const firstLine = lines[0].trim();
         let delimiter = ',';
-        if (firstLine.includes(';') && !firstLine.includes(',')) delimiter = ';';
-        else if (firstLine.includes('\t') && !firstLine.includes(',')) delimiter = '\t';
-        else if (firstLine.includes('|') && !firstLine.includes(',')) delimiter = '|';
-        const headers = firstLine.split(delimiter)
-          .map(h => h.trim().replace(/^["']|["']$/g, '').trim())
+        if (
+          firstLine.includes(';') &&
+          !firstLine.includes(',')
+        ) {
+          delimiter = ';';
+        } else if (
+          firstLine.includes('\t') &&
+          !firstLine.includes(',')
+        ) {
+          delimiter = '\t';
+        } else if (
+          firstLine.includes('|') &&
+          !firstLine.includes(',')
+        ) {
+          delimiter = '|';
+        }
+        const headers = firstLine
+          .split(delimiter)
+          .map(h =>
+            h.trim()
+              .replace(/^["']|["']$/g, '')
+              .trim()
+          )
           .filter(h => h.length > 0);
         if (headers.length > 0) {
-          await setAppStorage("dataset_headers", JSON.stringify(headers));
+          await setAppStorage(
+            "dataset_headers",
+            JSON.stringify(headers)
+          );
           if (successMsg) {
             successMsg.style.color = "green";
-            successMsg.innerHTML = `Successfully uploaded <strong>${file.name}</strong> (${headers.length} columns detected)!<br><br>` +
+            successMsg.innerHTML =
+              `Successfully uploaded <strong>${file.name}</strong> (${headers.length} columns detected)!<br><br>` +
               `<a href="select.html" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Column Selection </a>`;
           }
         } else if (successMsg) {
-          successMsg.innerHTML = '<span style="color:#ff4d4d;">Could not parse columns from CSV file.</span>';
+          successMsg.innerHTML =
+            '<span style="color:#ff4d4d;">Could not parse columns from CSV file.</span>';
         }
       } else if (successMsg) {
-        successMsg.innerHTML = '<span style="color:#ff4d4d;">Could not parse columns from CSV file.</span>';
+        successMsg.innerHTML =
+          '<span style="color:#ff4d4d;">Could not parse columns from CSV file.</span>';
       }
     };
     reader.readAsText(file);
   }
   async function loadDemoData() {
-    const demoHeaders = ["Age", "Income", "Education_Level", "Credit_Score", "Purchased"];
-    const demoCsv = "Age,Income,Education_Level,Credit_Score,Purchased\n25,50000,Bachelors,650,1\n30,80000,Masters,720,1\n45,120000,PhD,780,0\n22,32000,HighSchool,580,0\n35,95000,Bachelors,710,1";
-    await setAppStorage("dataset_headers", JSON.stringify(demoHeaders));
-    await setAppStorage("dataset_filename", "sample_housing_dataset.csv");
+    const demoHeaders = [
+      "Age",
+      "Income",
+      "Education_Level",
+      "Credit_Score",
+      "Purchased"
+    ];
+    const demoCsv =
+      "Age,Income,Education_Level,Credit_Score,Purchased\n" +
+      "25,50000,Bachelors,650,1\n" +
+      "30,80000,Masters,720,1\n" +
+      "45,120000,PhD,780,0\n" +
+      "22,32000,HighSchool,580,0\n" +
+      "35,95000,Bachelors,710,1";
+    await setAppStorage(
+      "dataset_headers",
+      JSON.stringify(demoHeaders)
+    );
+    await setAppStorage(
+      "dataset_filename",
+      "sample_housing_dataset.csv"
+    );
     await idb.set("dataset_raw_content", demoCsv);
     APP_STATE["dataset_raw_content"] = demoCsv;
-    return { headers: demoHeaders, filename: "sample_housing_dataset.csv" };
+    return {
+      headers: demoHeaders,
+      filename: "sample_housing_dataset.csv"
+    };
   }
   if (uploadForm && fileInput) {
     function updateDatasetStatus() {
-      const existingFile = getAppStorage("dataset_filename");
-      const rawHeaders = getAppStorage("dataset_headers");
+      const existingFile =
+        getAppStorage("dataset_filename");
+      const rawHeaders =
+        getAppStorage("dataset_headers");
       if (existingFile && rawHeaders && successMsg) {
         try {
           const hList = parseJSONSafe(rawHeaders);
           if (Array.isArray(hList)) {
             successMsg.style.color = "green";
-            successMsg.innerHTML = `Active dataset: <strong>${existingFile}</strong> (${hList.length} columns detected).<br><br>` +
+            successMsg.innerHTML =
+              `Active dataset: <strong>${existingFile}</strong> (${hList.length} columns detected).<br><br>` +
               `<a href="select.html" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Column Selection</a> ` +
               `<span style="margin-left:10px;font-size:14px;">(<a href="#" id="clear-dataset-btn" style="color:#ff4d4d;text-decoration:underline;">Clear dataset</a>)</span>`;
-            const clearBtn = document.getElementById("clear-dataset-btn");
+            const clearBtn =
+              document.getElementById("clear-dataset-btn");
             if (clearBtn) {
               clearBtn.addEventListener("click", async function(e) {
                 e.preventDefault();
@@ -329,7 +437,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 await removeAppStorage("selected_target");
                 await removeAppStorage("selected_features");
                 fileInput.value = "";
-                successMsg.innerHTML = '<span style="color:#888;">Dataset cleared. Please choose a CSV file.</span>';
+                successMsg.innerHTML =
+                  '<span style="color:#888;">Dataset cleared. Please choose a CSV file.</span>';
               });
             }
           }
@@ -337,65 +446,116 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
     updateDatasetStatus();
-    const sampleBtn = document.getElementById("load-sample-btn");
+    const sampleBtn =
+      document.getElementById("load-sample-btn");
     if (sampleBtn) {
       sampleBtn.addEventListener("click", async function(e) {
         e.preventDefault();
         const demo = await loadDemoData();
         if (successMsg) {
           successMsg.style.color = "green";
-          successMsg.innerHTML = `Loaded Sample Dataset: <strong>${demo.filename}</strong> (${demo.headers.length} columns detected)!<br><br>` +
+          successMsg.innerHTML =
+            `Loaded Sample Dataset: <strong>${demo.filename}</strong> (${demo.headers.length} columns detected)!<br><br>` +
             `<a href="select.html" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Column Selection</a>`;
         }
       });
     }
     fileInput.addEventListener("change", async function() {
-      if (fileInput.files && fileInput.files.length > 0) {
-        await setAppStorage("dataset_filename", fileInput.files[0].name);
-        await processCSVFile(fileInput.files[0]);
+      if (
+        fileInput.files &&
+        fileInput.files.length > 0
+      ) {
+        await setAppStorage(
+          "dataset_filename",
+          fileInput.files[0].name
+        );
+        await processCSVFile(
+          fileInput.files[0]
+        );
       }
     });
     uploadForm.addEventListener("submit", async function(event) {
       event.preventDefault();
-      if (!fileInput.files || fileInput.files.length === 0) {
+      if (
+        !fileInput.files ||
+        fileInput.files.length === 0
+      ) {
         alert("Please select a CSV file first!");
         return;
       }
-      await setAppStorage("dataset_filename", fileInput.files[0].name);
-      await processCSVFile(fileInput.files[0]);
+      await setAppStorage(
+        "dataset_filename",
+        fileInput.files[0].name
+      );
+      await processCSVFile(
+        fileInput.files[0]
+      );
     });
   }
-  const columnForm = document.getElementById("columnform");
-  const targetSelect = document.getElementById("target-select");
-  const featuresContainer = document.getElementById("features-container");
+  const columnForm =
+    document.getElementById("columnform");
+  const targetSelect =
+    document.getElementById("target-select");
+  const featuresContainer =
+    document.getElementById("features-container");
   function renderColumns() {
-    if (!columnForm || !targetSelect || !featuresContainer) return;
-    const rawHeaders = getAppStorage("dataset_headers");
-    const headers = parseJSONSafe(rawHeaders);
-    if (!Array.isArray(headers) || headers.length === 0) {
-      featuresContainer.innerHTML = '<p style="color:#ff4d4d;font-weight:bold;">No active dataset found. Please <a href="upload.html">upload a CSV file first</a>.</p>';
-      targetSelect.innerHTML = '<option value="">-- No Columns Available --</option>';
+    if (
+      !columnForm ||
+      !targetSelect ||
+      !featuresContainer
+    ) {
       return;
     }
-    const savedTarget = getAppStorage("selected_target");
-    const savedFeatures = parseJSONSafe(getAppStorage("selected_features")) || [];
-    targetSelect.innerHTML = '<option value="">-- Select Target --</option>';
+    const rawHeaders =
+      getAppStorage("dataset_headers");
+    const headers =
+      parseJSONSafe(rawHeaders);
+    if (
+      !Array.isArray(headers) ||
+      headers.length === 0
+    ) {
+      featuresContainer.innerHTML =
+        '<p style="color:#ff4d4d;font-weight:bold;">No active dataset found. Please <a href="upload.html">upload a CSV file first</a>.</p>';
+
+      targetSelect.innerHTML =
+        '<option value="">-- No Columns Available --</option>';
+      return;
+    }
+    const savedTarget =
+      getAppStorage("selected_target");
+    const savedFeatures =
+      parseJSONSafe(
+        getAppStorage("selected_features")
+      ) || [];
+    targetSelect.innerHTML =
+      '<option value="">-- Select Target --</option>';
     featuresContainer.innerHTML = "";
     headers.forEach((header, index) => {
-      const option = document.createElement("option");
+      const option =
+        document.createElement("option");
       option.value = header;
       option.textContent = header;
-      if (savedTarget === header) option.selected = true;
+      if (savedTarget === header) {
+        option.selected = true;
+      }
       targetSelect.appendChild(option);
-      const div = document.createElement("div");
+      const div =
+        document.createElement("div");
       div.className = "checkbox-item";
-      const checkbox = document.createElement("input");
+      const checkbox =
+        document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.name = "features";
       checkbox.value = header;
       checkbox.id = `feature-${index}`;
-      if (Array.isArray(savedFeatures) && savedFeatures.includes(header)) checkbox.checked = true;
-      const label = document.createElement("label");
+      if (
+        Array.isArray(savedFeatures) &&
+        savedFeatures.includes(header)
+      ) {
+        checkbox.checked = true;
+      }
+      const label =
+        document.createElement("label");
       label.htmlFor = `feature-${index}`;
       label.textContent = header;
       div.appendChild(checkbox);
@@ -403,13 +563,21 @@ document.addEventListener("DOMContentLoaded", () => {
       featuresContainer.appendChild(div);
     });
   }
-  if (columnForm && targetSelect && featuresContainer) {
+  if (
+    columnForm &&
+    targetSelect &&
+    featuresContainer
+  ) {
     columnForm.addEventListener("submit", async function(event) {
       event.preventDefault();
-      const selectedTarget = targetSelect.value;
-      const selectedFeatures = Array.from(
-        document.querySelectorAll('input[name="features"]:checked')
-      ).map(cb => cb.value);
+      const selectedTarget =
+        targetSelect.value;
+      const selectedFeatures =
+        Array.from(
+          document.querySelectorAll(
+            'input[name="features"]:checked'
+          )
+        ).map(cb => cb.value);
       if (!selectedTarget) {
         alert("Please select a target column!");
         return;
@@ -418,99 +586,261 @@ document.addEventListener("DOMContentLoaded", () => {
         alert("Please select at least one feature column!");
         return;
       }
-      if (selectedFeatures.includes(selectedTarget)) {
-        alert("Target column cannot also be selected as a feature!");
+      if (
+        selectedFeatures.includes(selectedTarget)
+      ) {
+        alert(
+          "Target column cannot also be selected as a feature!"
+        );
         return;
       }
-      await setAppStorage("selected_target", selectedTarget);
-      await setAppStorage("selected_features", JSON.stringify(selectedFeatures));
+      await setAppStorage(
+        "selected_target",
+        selectedTarget
+      );
+      await setAppStorage(
+        "selected_features",
+        JSON.stringify(selectedFeatures)
+      );
       const modHref = `modparams.html`;
-      const successMsg = document.getElementById("success-message");
+      const successMsg =
+        document.getElementById("success-message");
       if (successMsg) {
         successMsg.style.color = "green";
-        successMsg.innerHTML = `Selection saved!<br><br>` +
+        successMsg.innerHTML =
+          `Selection saved!<br><br>` +
           `<a href="${modHref}" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Model Options</a>`;
       }
     });
   }
   async function buildPythonCode() {
-    let rawFilename = getAppStorage("dataset_filename");
-    let filename = parseJSONSafe(rawFilename);
-    if (typeof filename !== 'string' || !filename.trim()) {
+    let rawFilename =
+      getAppStorage("dataset_filename");
+    let filename =
+      parseJSONSafe(rawFilename);
+    if (
+      typeof filename !== 'string' ||
+      !filename.trim()
+    ) {
       filename = "dataset.csv";
     } else {
-      filename = filename.trim().replace(/^["']|["']$/g, "");
+      filename =
+        filename
+          .trim()
+          .replace(/^["']|["']$/g, "");
     }
-    let rawHeaders = getAppStorage("dataset_headers") || await idb.get("dataset_headers");
-    let parsedHeaders = parseJSONSafe(rawHeaders) || [];
-    let target = getAppStorage("selected_target") || await idb.get("selected_target");
-    if (typeof target === 'string') target = target.replace(/^["']|["']$/g, "");
-    if (!target && parsedHeaders.length > 0) {
-      target = parsedHeaders[parsedHeaders.length - 1];
+    let rawHeaders =
+      getAppStorage("dataset_headers") ||
+      await idb.get("dataset_headers");
+    let parsedHeaders =
+      parseJSONSafe(rawHeaders) || [];
+    let target =
+      getAppStorage("selected_target") ||
+      await idb.get("selected_target");
+    if (typeof target === 'string') {
+      target =
+        target.replace(/^["']|["']$/g, "");
     }
-    let features = parseJSONSafe(getAppStorage("selected_features")) || parseJSONSafe(await idb.get("selected_features"));
-    if (!Array.isArray(features) || features.length === 0) {
-      if (Array.isArray(parsedHeaders) && parsedHeaders.length > 0) {
-        features = parsedHeaders.filter(h => h !== target);
+    if (
+      !target &&
+      parsedHeaders.length > 0
+    ) {
+      target =
+        parsedHeaders[
+          parsedHeaders.length - 1
+        ];
+    }
+    let features =
+      parseJSONSafe(
+        getAppStorage("selected_features")
+      ) ||
+      parseJSONSafe(
+        await idb.get("selected_features")
+      );
+    if (
+      !Array.isArray(features) ||
+      features.length === 0
+    ) {
+      if (
+        Array.isArray(parsedHeaders) &&
+        parsedHeaders.length > 0
+      ) {
+        features =
+          parsedHeaders.filter(
+            h => h !== target
+          );
       }
     }
-    if (!target) target = "target";
-    if (!Array.isArray(features) || features.length === 0) {
-      features = ["feature_1", "feature_2"];
+    if (!target) {
+      target = "target";
     }
-    const model = (getAppStorage("selected_model") || "random forest").toLowerCase();
-    const task = (getAppStorage("selected_task") || "classification").toLowerCase();
+    if (
+      !Array.isArray(features) ||
+      features.length === 0
+    ) {
+      features = [
+        "feature_1",
+        "feature_2"
+      ];
+    }
+    const model =
+      (
+        getAppStorage("selected_model") ||
+        "random forest"
+      ).toLowerCase();
+    const task =
+      (
+        getAppStorage("selected_task") ||
+        "classification"
+      ).toLowerCase();
     let modelImport = "";
     let modelInit = "";
     let modelSaveCode = "";
-
+    let usePipeline = false;
+    let isTensorFlow = false;
     if (model.includes("xgboost")) {
       modelImport = "import xgboost as xgb";
-      modelInit = task === "regression" 
-        ? "model = xgb.XGBRegressor(n_estimators=100, max_depth=6, random_state=42)" 
-        : "model = xgb.XGBClassifier(n_estimators=100, max_depth=6, random_state=42)";
-      modelSaveCode = "model.save_model('ml_gym_model.json')\nprint('Saved trained model binary to ml_gym_model.json')";
+      modelInit =
+        task === "regression"
+          ? "model = xgb.XGBRegressor(n_estimators=100, max_depth=6, random_state=42)"
+          : "model = xgb.XGBClassifier(n_estimators=100, max_depth=6, random_state=42)";
+      usePipeline = true;
+      modelSaveCode =
+        "joblib.dump(pipeline, 'ml_gym_model.pkl')\n" +
+        "print('Saved fitted preprocessing pipeline and model to ml_gym_model.pkl')";
     } else if (model.includes("svm")) {
-      modelSaveCode = "import joblib\njoblib.dump(model, 'ml_gym_model.pkl')\nprint('Saved trained model binary to ml_gym_model.pkl')";
-      modelImport = task === "regression" ? "from sklearn.svm import SVR\nmodel = SVR()" : "from sklearn.svm import SVC\nmodel = SVC()";
-    } else if (model.includes("tensorflow") || model.includes("keras") || model.includes("neural")) {
-      modelSaveCode = "model.save('ml_gym_model.keras')\nprint('Saved trained model binary & weights to ml_gym_model.keras')";
-      modelImport = "import tensorflow as tf\nfrom tensorflow.keras.models import Sequential\nfrom tensorflow.keras.layers import Dense";
+      modelImport =
+        task === "regression"
+          ? "from sklearn.svm import SVR"
+          : "from sklearn.svm import SVC";
+      modelInit =
+        task === "regression"
+          ? "model = SVR()"
+          : "model = SVC()";
+      usePipeline = true;
+      modelSaveCode =
+        "joblib.dump(pipeline, 'ml_gym_model.pkl')\n" +
+        "print('Saved fitted preprocessing pipeline and model to ml_gym_model.pkl')";
+    } else if (
+      model.includes("tensorflow") ||
+      model.includes("keras") ||
+      model.includes("neural")
+    ) {
+      modelSaveCode =
+        "model.save('ml_gym_model.keras')\n" +
+        "print('Saved trained model binary & weights to ml_gym_model.keras')";
+      modelImport =
+        "import tensorflow as tf\n" +
+        "from tensorflow.keras.models import Sequential\n" +
+        "from tensorflow.keras.layers import Dense";
+      isTensorFlow = true;
       if (task === "regression") {
         modelInit = `model = Sequential([
-    Dense(64, activation='relu', input_shape=(X_train.shape[1],)),
+    Dense(64, activation='relu', input_shape=(X_train_processed.shape[1],)),
     Dense(32, activation='relu'),
     Dense(1)
 ])
 model.compile(optimizer='adam', loss='mse', metrics=['mae'])`;
       } else {
         modelInit = `model = Sequential([
-    Dense(64, activation='relu', input_shape=(X_train.shape[1],)),
+    Dense(64, activation='relu', input_shape=(X_train_processed.shape[1],)),
     Dense(32, activation='relu'),
     Dense(1, activation='sigmoid')
 ])
 model.compile(optimizer='adam', loss='binary_crossentropy', metrics=['accuracy'])`;
       }
     } else {
-      modelSaveCode = "import joblib\njoblib.dump(model, 'ml_gym_model.pkl')\nprint('Saved trained model binary to ml_gym_model.pkl')";
-      if (task === "regression") {
-        modelImport = "from sklearn.ensemble import RandomForestRegressor";
-        modelInit = "model = RandomForestRegressor(n_estimators=100, max_depth=15, max_samples=0.8, n_jobs=-1, random_state=42)";
-      } else {
-        modelImport = "from sklearn.ensemble import RandomForestClassifier";
-        modelInit = "model = RandomForestClassifier(n_estimators=100, max_depth=15, max_samples=0.8, n_jobs=-1, random_state=42)";
-      }
+      modelImport =
+        task === "regression"
+          ? "from sklearn.ensemble import RandomForestRegressor"
+          : "from sklearn.ensemble import RandomForestClassifier";
+      modelInit =
+        task === "regression"
+          ? "model = RandomForestRegressor(n_estimators=100, max_depth=15, max_samples=0.8, n_jobs=-1, random_state=42)"
+          : "model = RandomForestClassifier(n_estimators=100, max_depth=15, max_samples=0.8, n_jobs=-1, random_state=42)";
+      usePipeline = true;
+      modelSaveCode =
+        "joblib.dump(pipeline, 'ml_gym_model.pkl')\n" +
+        "print('Saved fitted preprocessing pipeline and model to ml_gym_model.pkl')";
     }
-    const evalPrediction = (model.includes("tensorflow") || model.includes("keras") || model.includes("neural")) && task !== 'regression'
-      ? '(model.predict(X_test) > 0.5).astype(int)'
-      : 'model.predict(X_test)';
+    const metricsImport =
+      task === 'regression'
+        ? 'mean_squared_error, r2_score'
+        : 'accuracy_score, classification_report';
+    const featureProcessingCode =
+      isTensorFlow
+        ? `numeric_cols = X.select_dtypes(include=[np.number]).columns.tolist()
+categorical_cols = X.select_dtypes(include=['object', 'category']).columns.tolist()
+numeric_transformer = Pipeline([
+    ("imputer", SimpleImputer(strategy="mean"))
+])
+categorical_transformer = Pipeline([
+    ("imputer", SimpleImputer(strategy="most_frequent")),
+    ("encoder", OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1))
+])
+preprocessor = ColumnTransformer([
+    ("num", numeric_transformer, numeric_cols),
+    ("cat", categorical_transformer, categorical_cols)
+])
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+X_train_processed = preprocessor.fit_transform(X_train)
+X_test_processed = preprocessor.transform(X_test)
+${modelInit}
+${modelImport.includes("tensorflow")
+  ? "model.fit(X_train_processed, y_train, epochs=20, batch_size=32, validation_split=0.1)"
+  : ""}
+`
+        : `numeric_cols = X.select_dtypes(include=[np.number]).columns.tolist()
+categorical_cols = X.select_dtypes(include=['object', 'category']).columns.tolist()
+numeric_transformer = Pipeline([
+    ("imputer", SimpleImputer(strategy="mean"))
+])
+categorical_transformer = Pipeline([
+    ("imputer", SimpleImputer(strategy="most_frequent")),
+    ("encoder", OrdinalEncoder(handle_unknown="use_encoded_value", unknown_value=-1))
+])
+preprocessor = ColumnTransformer([
+    ("num", numeric_transformer, numeric_cols),
+    ("cat", categorical_transformer, categorical_cols)
+])
+${modelInit}
+pipeline = Pipeline([
+    ("preprocessor", preprocessor),
+    ("model", model)
+])
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+pipeline.fit(X_train, y_train)
+`;
+    const evalPrediction =
+      isTensorFlow
+        ? (
+          task !== 'regression'
+            ? '(model.predict(X_test_processed) > 0.5).astype(int).ravel()'
+            : 'model.predict(X_test_processed).ravel()'
+        )
+        : 'pipeline.predict(X_test)';
+    const evaluationCode =
+      task === 'regression'
+        ? `print("MSE:", mean_squared_error(y_test, y_pred))
+print("R2 Score:", r2_score(y_test, y_pred))`
+        : `print("Accuracy:", accuracy_score(y_test, y_pred))
+print(classification_report(y_test, y_pred))`;
+
     return `import pandas as pd
 import numpy as np
 import os
 import glob
+import joblib
 from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import LabelEncoder, OrdinalEncoder
-from sklearn.metrics import ${task === 'regression' ? 'mean_squared_error, r2_score' : 'accuracy_score, classification_report'}
+from sklearn.preprocessing import OrdinalEncoder, LabelEncoder
+from sklearn.impute import SimpleImputer
+from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.metrics import ${metricsImport}
 ${modelImport}
 filename = '${filename}'
 df = None
@@ -532,108 +862,168 @@ if df is None:
     except ImportError:
         pass
 if df is None:
-    raise FileNotFoundError(f"Could not locate '{filename}'. Please place '{filename}' in your workspace directory or attach it in Kaggle/Colab.")
+    raise FileNotFoundError(
+        f"Could not locate '{filename}'. Please place '{filename}' in your workspace "
+        "directory or attach it in Kaggle/Colab."
+    )
 feature_cols = ${JSON.stringify(features)}
 target_col = '${target}'
 feature_cols = [col for col in feature_cols if col in df.columns]
 if target_col not in df.columns:
-    raise ValueError(f"Target column '{target_col}' not found in dataset. Found columns: {list(df.columns)}")
+    raise ValueError(
+        f"Target column '{target_col}' not found in dataset. "
+        f"Found columns: {list(df.columns)}"
+    )
 X = df[feature_cols].copy()
 y = df[target_col].copy()
 valid_target_mask = y.notnull()
 X = X.loc[valid_target_mask]
 y = y.loc[valid_target_mask]
 if y.dtype == 'object' or str(y.dtype) == 'category':
-    y = LabelEncoder().fit_transform(y.astype(str))
-numeric_cols = X.select_dtypes(include=[np.number]).columns
-if len(numeric_cols) > 0:
-    X[numeric_cols] = X[numeric_cols].fillna(X[numeric_cols].mean())
-categorical_cols = X.select_dtypes(include=['object', 'category']).columns
-if len(categorical_cols) > 0:
-    for col in categorical_cols:
-        X[col] = X[col].fillna(X[col].mode()[0] if not X[col].mode().empty else 'Missing')
-    encoder = OrdinalEncoder(handle_unknown='use_encoded_value', unknown_value=-1)
-    X[categorical_cols] = encoder.fit_transform(X[categorical_cols].astype(str))
-X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-${modelInit}
-${(model.includes("tensorflow") || model.includes("keras") || model.includes("neural")) ? 'model.fit(X_train, y_train, epochs=20, batch_size=32, validation_split=0.1)' : 'model.fit(X_train, y_train)'}
+    target_encoder = LabelEncoder()
+    y = target_encoder.fit_transform(y.astype(str))
+${featureProcessingCode}
 y_pred = ${evalPrediction}
-${task === 'regression' 
-  ? `print("MSE:", mean_squared_error(y_test, y_pred))\nprint("R2 Score:", r2_score(y_test, y_pred))` 
-  : `print("Accuracy:", accuracy_score(y_test, y_pred))\nprint(classification_report(y_test, y_pred))`
-}
+${evaluationCode}
 ${modelSaveCode}`;
   }
   async function downloadNotebook() {
-    const pythonCode = await buildPythonCode();
+    const pythonCode =
+      await buildPythonCode();
     const notebookData = {
       cells: [
         {
           cell_type: "markdown",
           metadata: {},
-          source: ["# Generated ML Model Training Notebook\n", "Automated pipeline configured via ML Gym."]
+          source: [
+            "# Generated ML Model Training Notebook\n",
+            "Automated pipeline configured via ML Gym."
+          ]
         },
         {
           cell_type: "code",
           execution_count: null,
           metadata: {},
           outputs: [],
-          source: pythonCode.split("\n").map((line, idx, arr) => idx === arr.length - 1 ? line : line + "\n")
+          source:
+            pythonCode
+              .split("\n")
+              .map(
+                (line, idx, arr) =>
+                  idx === arr.length - 1
+                    ? line
+                    : line + "\n"
+              )
         }
       ],
       metadata: {
-        language_info: { name: "python" }
+        language_info: {
+          name: "python"
+        }
       },
       nbformat: 4,
       nbformat_minor: 2
     };
-    const jsonString = JSON.stringify(notebookData, null, 2);
-    const blob = new Blob([jsonString], { type: "application/json;charset=utf-8" });
-    const blobUrl = URL.createObjectURL(blob);
-    const downloadAnchor = document.createElement('a');
+    const jsonString =
+      JSON.stringify(
+        notebookData,
+        null,
+        2
+      );
+    const blob =
+      new Blob(
+        [jsonString],
+        {
+          type:
+            "application/json;charset=utf-8"
+        }
+      );
+    const blobUrl =
+      URL.createObjectURL(blob);
+    const downloadAnchor =
+      document.createElement('a');
     downloadAnchor.href = blobUrl;
-    downloadAnchor.setAttribute("download", "ml_gym_model.ipynb");
-    downloadAnchor.style.display = "none";
-    document.body.appendChild(downloadAnchor);
+    downloadAnchor.setAttribute(
+      "download",
+      "ml_gym_model.ipynb"
+    );
+    downloadAnchor.style.display =
+      "none";
+    document.body.appendChild(
+      downloadAnchor
+    );
     downloadAnchor.click();
     setTimeout(() => {
       downloadAnchor.remove();
       URL.revokeObjectURL(blobUrl);
     }, 1000);
   }
-  const btnDownload = document.getElementById("btn-download");
-  const btnColab = document.getElementById("btn-colab");
-  const btnKaggle = document.getElementById("btn-kaggle");
-
+  const btnDownload =
+    document.getElementById(
+      "btn-download"
+    );
+  const btnColab =
+    document.getElementById(
+      "btn-colab"
+    );
+  const btnKaggle =
+    document.getElementById(
+      "btn-kaggle"
+    );
   if (btnDownload) {
-    btnDownload.addEventListener("click", async (e) => {
-      e.preventDefault();
-      const origText = btnDownload.innerText;
-      btnDownload.innerText = "Generating...";
-      await downloadNotebook();
-      btnDownload.innerText = "Downloaded!";
-      setTimeout(() => { btnDownload.innerText = origText; }, 2000);
-    });
+    btnDownload.addEventListener(
+      "click",
+      async (e) => {
+        e.preventDefault();
+        const origText =
+          btnDownload.innerText;
+        btnDownload.innerText =
+          "Generating...";
+        await downloadNotebook();
+        btnDownload.innerText =
+          "Downloaded!";
+        setTimeout(() => {
+          btnDownload.innerText =
+            origText;
+        }, 2000);
+      }
+    );
   }
   if (btnColab) {
-    btnColab.addEventListener("click", async (e) => {
-      e.preventDefault();
-      const colabWin = window.open("about:blank", "_blank");
-      await downloadNotebook();
-      if (colabWin) {
-        colabWin.location.href = "https://colab.research.google.com/#upload=true";
+    btnColab.addEventListener(
+      "click",
+      async (e) => {
+        e.preventDefault();
+        const colabWin =
+          window.open(
+            "about:blank",
+            "_blank"
+          );
+        await downloadNotebook();
+        if (colabWin) {
+          colabWin.location.href =
+            "https://colab.research.google.com/#upload=true";
+        }
       }
-    });
+    );
   }
   if (btnKaggle) {
-    btnKaggle.addEventListener("click", async (e) => {
-      e.preventDefault();
-      const kaggleWin = window.open("about:blank", "_blank");
-      await downloadNotebook();
-      if (kaggleWin) {
-        kaggleWin.location.href = "https://www.kaggle.com/code";
+    btnKaggle.addEventListener(
+      "click",
+      async (e) => {
+        e.preventDefault();
+        const kaggleWin =
+          window.open(
+            "about:blank",
+            "_blank"
+          );
+        await downloadNotebook();
+        if (kaggleWin) {
+          kaggleWin.location.href =
+            "https://www.kaggle.com/code";
+        }
       }
-    });
+    );
   }
   initAppState().then(() => {
     renderColumns();
