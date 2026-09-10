@@ -633,16 +633,7 @@ if df is None:
         filename = kaggle_matches[0]
         df = pd.read_csv(filename)
 if df is None:
-    try:
-        from google.colab import files
-        print(f"File '{filename}' not found locally or in Kaggle paths. Please upload '{filename}':")
-        uploaded = files.upload()
-        if uploaded:
-            uploaded_name = list(uploaded.keys())[0]
-            df = pd.read_csv(uploaded_name)
-    except ImportError:
-        pass
-if df is None:
+    print(f"Error: File '{filename}' not found. Please ensure the file is in your workspace directory.")
     raise FileNotFoundError(f"Could not locate '{filename}'. Please place '{filename}' in your workspace directory or attach it in Kaggle/Colab.")
 feature_cols = ${JSON.stringify(features)}
 target_col = '${target}'
@@ -753,16 +744,7 @@ if df_new is None:
         inference_filename = kaggle_matches[0]
         df_new = pd.read_csv(inference_filename)
 if df_new is None:
-    try:
-        from google.colab import files
-        print(f"File '{inference_filename}' not found. Please upload your inference dataset:")
-        uploaded = files.upload()
-        if uploaded:
-            uploaded_name = list(uploaded.keys())[0]
-            df_new = pd.read_csv(uploaded_name)
-    except ImportError:
-        pass
-if df_new is None:
+    print(f"Error: File '{inferenceFilename}' not found. Please ensure the file is in your workspace directory.")
     raise FileNotFoundError(f"Could not locate '{inference_filename}'. Please upload or place the file in your workspace.")
 print(f"Successfully loaded {df_new.shape[0]} rows and {df_new.shape[1]} columns.")
 expected_features = ${JSON.stringify(features)}
