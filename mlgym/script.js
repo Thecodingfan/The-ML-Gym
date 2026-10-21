@@ -405,16 +405,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!Array.isArray(features) || features.length === 0) features = ["feature_1", "feature_2"];
     const model = (getAppStorage("selected_model") || "random forest").toLowerCase();
     const task = (getAppStorage("selected_task") || "classification").toLowerCase();
-    let modelImport = "", modelInit = "", modelSaveCode = "", usePipeline = false, isTensorFlow = false;
+    let modelImport = "", modelInit = "", modelSaveCode = "", isTensorFlow = false;
     if (model.includes("xgboost")) {
       modelImport = "import xgboost as xgb";
       modelInit = task === "regression" ? "model = xgb.XGBRegressor(n_estimators=100, max_depth=6, random_state=42)" : "model = xgb.XGBClassifier(n_estimators=100, max_depth=6, random_state=42)";
-      usePipeline = true;
       modelSaveCode = "joblib.dump(pipeline, 'ml_gym_model.pkl')\nprint('Saved fitted preprocessing pipeline and model to ml_gym_model.pkl')";
     } else if (model.includes("svm")) {
       modelImport = task === "regression" ? "from sklearn.svm import SVR" : "from sklearn.svm import SVC";
       modelInit = task === "regression" ? "model = SVR()" : "model = SVC()";
-      usePipeline = true;
       modelSaveCode = "joblib.dump(pipeline, 'ml_gym_model.pkl')\nprint('Saved fitted preprocessing pipeline and model to ml_gym_model.pkl')";
     } else if (model.includes("tensorflow") || model.includes("keras") || model.includes("neural")) {
       modelSaveCode = "joblib.dump(preprocessor, 'ml_gym_preprocessor.pkl')\nmodel.save('ml_gym_model.keras')\nprint('Saved fitted preprocessing pipeline to ml_gym_preprocessor.pkl')\nprint('Saved trained TensorFlow model to ml_gym_model.keras')";
@@ -428,7 +426,6 @@ document.addEventListener("DOMContentLoaded", () => {
     } else {
       modelImport = task === "regression" ? "from sklearn.ensemble import RandomForestRegressor" : "from sklearn.ensemble import RandomForestClassifier";
       modelInit = task === "regression" ? "model = RandomForestRegressor(n_estimators=100, max_depth=15, max_samples=0.8, n_jobs=-1, random_state=42)" : "model = RandomForestClassifier(n_estimators=100, max_depth=15, max_samples=0.8, n_jobs=-1, random_state=42)";
-      usePipeline = true;
       modelSaveCode = "joblib.dump(pipeline, 'ml_gym_model.pkl')\nprint('Saved fitted preprocessing pipeline and model to ml_gym_model.pkl')";
     }
     const metricsImport = task === 'regression' ? 'mean_squared_error, r2_score' : 'accuracy_score, classification_report';
@@ -460,10 +457,6 @@ document.addEventListener("DOMContentLoaded", () => {
     setTimeout(() => { downloadAnchor.remove(); URL.revokeObjectURL(blobUrl); }, 1000);
   }
   async function buildInferencePythonCode() {
-    let rawFilename = getAppStorage("dataset_filename");
-    let filename = parseJSONSafe(rawFilename);
-    if (typeof filename !== 'string' || !filename.trim()) filename = "dataset.csv";
-    else filename = filename.trim().replace(/^["']|["']$/g, "");
     const inferenceFilename = "new_data.csv";
     let rawHeaders = getAppStorage("dataset_headers") || await idb.get("dataset_headers");
     let parsedHeaders = parseJSONSafe(rawHeaders) || [];

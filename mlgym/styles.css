@@ -61,12 +61,6 @@ a:hover {
   text-align: center;
 }
 
-.linkbar {
-  position: relative;
-  background-color: green;
-  width: 20%;
-}
-
 .app-bar {
   position: fixed;
   top: 0;
