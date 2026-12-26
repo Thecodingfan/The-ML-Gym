@@ -48,6 +48,21 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof val === 'object') return val;
     try { return JSON.parse(val); } catch (e) { return val; }
   }
+  function createActionLink(href, label) {
+    const link = document.createElement("a");
+    link.href = href;
+    link.textContent = label;
+    Object.assign(link.style, {
+      display: "inline-block",
+      padding: "10px 18px",
+      backgroundColor: "#2196F3",
+      color: "white",
+      borderRadius: "4px",
+      textDecoration: "none",
+      fontWeight: "bold"
+    });
+    return link;
+  }
   function getAppStorage(key) {
     if (APP_STATE[key] !== undefined && APP_STATE[key] !== null && APP_STATE[key] !== "") {
       return typeof APP_STATE[key] === 'object' ? JSON.stringify(APP_STATE[key]) : String(APP_STATE[key]);
@@ -224,7 +239,16 @@ document.addEventListener("DOMContentLoaded", () => {
       const successMsg = document.getElementById("success-message");
       if (successMsg) {
         successMsg.style.color = "green";
-        successMsg.innerHTML = `Model configuration saved: <strong>${selectedModel}</strong> (${selectedTask})!<br><br>` + `<a href="${successHref}" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Export</a>`;
+        const modelName = document.createElement("strong");
+        modelName.textContent = selectedModel;
+        successMsg.replaceChildren(
+          document.createTextNode("Model configuration saved: "),
+          modelName,
+          document.createTextNode(` (${selectedTask})!`),
+          document.createElement("br"),
+          document.createElement("br"),
+          createActionLink(successHref, "Proceed to Export")
+        );
       }
     });
   }
@@ -256,7 +280,16 @@ document.addEventListener("DOMContentLoaded", () => {
           await setAppStorage("dataset_headers", JSON.stringify(headers));
           if (successMsg) {
             successMsg.style.color = "green";
-            successMsg.innerHTML = `Successfully uploaded <strong>${file.name}</strong> (${headers.length} columns detected)!<br><br>` + `<a href="select.html" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Column Selection </a>`;
+            const uploadedFileName = document.createElement("strong");
+            uploadedFileName.textContent = file.name;
+            successMsg.replaceChildren(
+              document.createTextNode("Successfully uploaded "),
+              uploadedFileName,
+              document.createTextNode(` (${headers.length} columns detected)!`),
+              document.createElement("br"),
+              document.createElement("br"),
+              createActionLink("select.html", "Proceed to Column Selection ")
+            );
           }
         } else if (successMsg) {
           successMsg.innerHTML = '<span style="color:#ff4d4d;">Could not parse columns from CSV file.</span>';
@@ -285,7 +318,28 @@ document.addEventListener("DOMContentLoaded", () => {
           const hList = parseJSONSafe(rawHeaders);
           if (Array.isArray(hList)) {
             successMsg.style.color = "green";
-            successMsg.innerHTML = `Active dataset: <strong>${existingFile}</strong> (${hList.length} columns detected).<br><br>` + `<a href="select.html" style="display: inline-block; padding: 10px 18px; background-color: #2196F3; color: white; border-radius: 4px; text-decoration: none; font-weight: bold;">Proceed to Column Selection</a> ` + `<span style="margin-left:10px;font-size:14px;">(<a href="#" id="clear-dataset-btn" style="color:#ff4d4d;text-decoration:underline;">Clear dataset</a>)</span>`;
+            const activeFileName = document.createElement("strong");
+            activeFileName.textContent = existingFile;
+            const clearDatasetContainer = document.createElement("span");
+            clearDatasetContainer.style.marginLeft = "10px";
+            clearDatasetContainer.style.fontSize = "14px";
+            const clearDatasetLink = document.createElement("a");
+            clearDatasetLink.href = "#";
+            clearDatasetLink.id = "clear-dataset-btn";
+            clearDatasetLink.textContent = "Clear dataset";
+            clearDatasetLink.style.color = "#ff4d4d";
+            clearDatasetLink.style.textDecoration = "underline";
+            clearDatasetContainer.append(" (", clearDatasetLink, ")");
+            successMsg.replaceChildren(
+              document.createTextNode("Active dataset: "),
+              activeFileName,
+              document.createTextNode(` (${hList.length} columns detected).`),
+              document.createElement("br"),
+              document.createElement("br"),
+              createActionLink("select.html", "Proceed to Column Selection"),
+              document.createTextNode(" "),
+              clearDatasetContainer
+            );
             const clearBtn = document.getElementById("clear-dataset-btn");
             if (clearBtn) {
               clearBtn.addEventListener("click", async function(e) {
